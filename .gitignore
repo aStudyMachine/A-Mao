@@ -1,30 +1,14 @@
-### Java template
-# Compiled class file
+# ============================================================
+# 构建产物
+# ============================================================
+
+# Java / Maven
 *.class
-
-# Log file
-*.log
-
-# BlueJ files
 *.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
 *.jar
 *.war
 *.nar
 *.ear
-*.zip
-*.tar.gz
-*.rar
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
-
-### Maven template
 target/
 pom.xml.tag
 pom.xml.releaseBackup
@@ -34,117 +18,22 @@ release.properties
 dependency-reduced-pom.xml
 buildNumber.properties
 .mvn/timing.properties
-# https://github.com/takari/maven-wrapper#usage-without-binary-jar
 .mvn/wrapper/maven-wrapper.jar
+.mtj.tmp/
 
-# Eclipse m2e generated files
-# Eclipse Core
-.project
-# JDT-specific (Eclipse Java Development Tools)
-.classpath
-
-### JEnv template
-# JEnv local Java version configuration file
-.java-version
-
-# Used by previous versions of JEnv
-.jenv-version
-
-### Eclipse template
-.metadata
-bin/
-tmp/
+# Java 崩溃日志与临时文件
+hs_err_pid*
+replay_pid*
+*.log
 *.tmp
+
+# 通用打包文件
+*.zip
+*.tar.gz
+*.rar
 *.bak
-*.swp
-*~.nib
-local.properties
-.settings/
-.loadpath
-.recommenders
 
-# External tool builders
-.externalToolBuilders/
-
-# Locally stored "Eclipse launch configurations"
-*.launch
-
-# PyDev specific (Python IDE for Eclipse)
-*.pydevproject
-
-# CDT-specific (C/C++ Development Tooling)
-.cproject
-
-# CDT- autotools
-.autotools
-
-# Java annotation processor (APT)
-.factorypath
-
-# PDT-specific (PHP Development Tools)
-.buildpath
-
-# sbteclipse plugin
-.target
-
-# Tern plugin
-.tern-project
-
-# TeXlipse plugin
-.texlipse
-
-# STS (Spring Tool Suite)
-.springBeans
-
-# Code Recommenders
-.recommenders/
-
-# Annotation Processing
-.apt_generated/
-.apt_generated_test/
-
-# Scala IDE specific (Scala & Java development for Eclipse)
-.cache-main
-.scala_dependencies
-.worksheet
-
-# Uncomment this line if you wish to ignore the project description file.
-# Typically, this file would be tracked if it contains build/dependency configurations:
-#.project
-
-### JDeveloper template
-# default application storage directory used by the IDE Performance Cache feature
-.data/
-
-# used for ADF styles caching
-temp/
-
-# default output directories
-classes/
-deploy/
-javadoc/
-
-# lock file, a part of Oracle Credential Store Framework
-cwallet.sso.lck
-/.fastRequest/
-
-### IntelliJ IDEA
-.idea/
-*.iml
-
-### agent
-.trae
-
-### 环境与密钥（永不入库；只允许提交 .env.example 模板）
-.env
-.env.*
-!.env.example
-.vscode/
-.DS_Store
-Thumbs.db
-desktop.ini
-
-### 前端与通用构建产物（为前端工程预埋）
+# 前端与通用构建产物（为前端工程预埋）
 node_modules/
 dist/
 out/
@@ -152,25 +41,104 @@ coverage/
 logs/
 .vite/
 
-### Agent 专属目录（本地 junction，不入库；技能统一源 .agents/skills/ 入库）
+# ============================================================
+# IDE 与开发工具
+# ============================================================
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Eclipse / STS
+.metadata/
+bin/
+*.swp
+*~.nib
+local.properties
+.project
+.classpath
+.settings/
+.loadpath
+.recommenders/
+.externalToolBuilders/
+*.launch
+*.pydevproject
+.cproject
+.autotools
+.factorypath
+.buildpath
+.target
+.tern-project
+.texlipse
+.springBeans
+.apt_generated/
+.apt_generated_test/
+.cache-main
+.scala_dependencies
+.worksheet
+.data/
+classes/
+deploy/
+javadoc/
+cwallet.sso.lck
+
+# JEnv
+.java-version
+.jenv-version
+
+# JDeveloper
+temp/
+
+# VS Code
+.vscode/
+
+# ============================================================
+# 本机环境与系统文件
+# ============================================================
+
+# 环境与密钥（只允许提交 .env.example 模板）
+.env
+.env.*
+!.env.example
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# Agent 与本机工具状态
+# ============================================================
+
+# Agent 专属目录（本地 junction；共享技能源 .agents/skills/ 入库）
 .claude/
 .codebuddy/
 .zcode/
 .opencode/
 .mimocode/
 .workbuddy/
+.trae/
+.codex/
 
-### Agent 方案稿（本地规划产物，不入库）
-.agents/plan/
+# .agents 仅保留共享技能目录，其余本地文件不纳入版本控制
+.agents/*
+!.agents/skills/
 
-### Agent 运行时个人文件
+# Agent 运行时个人文件
 SOUL.md
 TOOLS.md
 USER.md
 IDENTITY.md
 
-### 异常现场落盘（开发规范 §2：只落在异常路径，属本机诊断产物，永不入库）
-diagnostics/
+# Lithe 本地状态
+.lithe/
 
-# lithe
-.lithe
+# 快速请求工具本地状态
+/.fastRequest/
+
+# ============================================================
+# 项目本地临时与诊断数据
+# ============================================================
+
+tmp/
+diagnostics/
