@@ -11,7 +11,7 @@
 
 1. `@FeignClient` 去掉 `url` 属性，仅保留 `name = "user-service"`，按服务名经 Nacos 注册发现 + LoadBalancer 客户端负载均衡寻址。
 2. `spring-cloud-starter-loadbalancer` 收编进 `amao-cloud-nacos` starter（跨模块共性，红线 §4.1），随 starter 自动可用。
-3. 配置键 `rpc.user-service.url` 废弃且全仓无引用，按修订后的架构规范 §5（配置字段清洁退役）直接删除，并同步移除《配置与接口参考.md》条目。
+3. 删除已无引用的配置键 `rpc.user-service.url`，并同步移除《配置与接口参考.md》条目。
 
 ## 理由
 
@@ -20,7 +20,7 @@
 
 ## 边界（锁死）
 
-- RPC 契约路径 `POST /api/rpc/user/getUserPerm` 不变（对外契约只增不减）。
+- 此次切换保留 RPC 契约路径 `POST /api/rpc/user/getUserPerm`。
 - `/api/rpc/**` 本期仍无登录鉴权/无签名（ADR-0001 不变）。
 - Nacos 地址统一 `spring.cloud.nacos.server-addr`（当前 `127.0.0.1:18848`），禁止在业务代码硬编码 IP/端口。
 

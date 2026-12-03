@@ -103,7 +103,7 @@ sa-token:
   # 关闭 Sa-Token 内部日志（关键动作仍走业务日志）
   is-log: false
 
-# 登录校验排除路径（Ant 风格；默认已含以下两项，取消注释可覆盖；配置契约只增不减）
+# 登录校验排除路径采用 Ant 风格。默认包含以下两项，取消注释可覆盖默认配置。
 # amao.satoken.exclude-paths:
 #   - /api/auth/login   # 登录接口
 #   - /api/rpc/**       # 内部 RPC（ADR-0001，本期无签名）

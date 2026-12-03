@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * Sa-Token 放行路径配置。
  *
- * <p>字段只增不减；新增路径默认取安全侧（尽量少放行）。</p>
+ * <p>放行范围限于明确需要跳过登录校验的路径。</p>
  */
 @Data
 @ConfigurationProperties(prefix = "amao.satoken")
