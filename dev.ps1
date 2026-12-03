@@ -318,7 +318,7 @@ try {
     }
 
     Write-Host "==> 全部单元已启动（模块 $Module）。关闭对应调试窗口即停止；PID：$($started.Id -join ', ')" -ForegroundColor Green
-    Write-Host "  端到端校验（双服务都启动后执行）：命令与判据见 docs\开发环境搭建.md §4 第 6 条，或 .\init.ps1 末尾打印的现成命令。" -ForegroundColor DarkGray
+    Write-Host "  端到端校验（双服务都启动后执行）：命令与判据见 docs\开发环境搭建.md §4「端到端闭环」，或 .\init.ps1 末尾打印的命令。" -ForegroundColor DarkGray
     exit 0
 }
 catch {
