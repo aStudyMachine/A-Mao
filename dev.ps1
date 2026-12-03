@@ -167,9 +167,7 @@ function Resolve-Toolchain {
     throw "[$UnitName] 未找到版本 $ExpectedVersion 的工具链。候选：$($Candidates -join '、')。请核对 .env 的 JDK_HOME（或 PATH 中的 java）并安装 JDK $ExpectedVersion 后重试。"
 }
 
-# 注：settings.xml 的解析（-s 参数来源）已上移到 scripts\local-env.ps1 的
-# Get-MavenSettingsArgs，由 dev.ps1 / build.ps1 / init.ps1 共用同一套优先级，
-# 避免各入口各写一份而漂移（build.ps1 改造前就漏了 -s）。
+# 用 scripts\local-env.ps1 的 Get-MavenSettingsArgs 解析 Maven 的 -s 参数。
 
 function Test-EnvReady {
     param([string]$UnitName, [string]$EnvDir, [string]$LockFile)
@@ -220,14 +218,14 @@ try {
     $script:MvnSettingsArgs = Get-MavenSettingsArgs -LocalEnv $script:LocalEnv -Root $Root
     if ($script:MvnSettingsArgs -eq '') {
         Write-Host "  提示：未找到 settings.xml，本次不带 -s（依赖落 Maven 默认仓库且无镜像加速）。" -ForegroundColor DarkYellow
-        Write-Host "        执行 .\init.ps1 可生成带 localRepository 与镜像的 settings。" -ForegroundColor DarkYellow
+        Write-Host "        执行 .\init.ps1 -Stage Maven 可生成带 localRepository 与镜像的 settings。" -ForegroundColor DarkYellow
     } else {
         Write-Host "==> settings：$script:MvnSettingsArgs" -ForegroundColor DarkGray
     }
     if ($script:LocalEnv.EnvFileExists) {
         Write-Host "==> 本机配置：$Root\.env" -ForegroundColor DarkGray
     } else {
-        Write-Host "==> 未检测到 .env，回退 PATH 工具链探测；建议先执行 .\init.ps1 生成本机配置。" -ForegroundColor DarkYellow
+        Write-Host "==> 未检测到 .env，回退 PATH 工具链探测。可按 .env.example 填写本机配置。" -ForegroundColor DarkYellow
     }
 
     # ---- 阶段 0.7：中间件可达性前置校验（先于任何 Maven 动作）----

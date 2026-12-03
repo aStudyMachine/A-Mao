@@ -5,10 +5,8 @@
 #       PowerShell 5.1 会把无 BOM 的 UTF-8 按 ANSI 读取，中文直接
 #       破坏语法解析（开发规范 §2）。
 #
-# 定位：由 dev.ps1 / build.ps1 / init.ps1 以 dot-source 方式引入，
-#       承载「读 .env → 注入环境变量 → 解析 settings 优先级 → 前置
-#       依赖探测」的公共逻辑，避免三个入口各写一份而漂移。三个入口
-#       脚本各自仍是所在场景的唯一入口，本文件只提供函数、不做动作。
+# 定位：供 dev.ps1、init.ps1 及手工调用 Maven Wrapper 的会话引入。
+#       提供 .env 读取、环境变量注入、settings 解析和前置依赖探测函数。
 #
 # 兼容性：必须在 Windows PowerShell 5.1 与 PowerShell 7 下行为一致，
 #       故只使用两者交集语法。原因：mvnw.cmd 内部固定调用 PS 5.1
@@ -213,7 +211,7 @@ function Get-PwshMajorVersion {
 function Test-JdkVersion {
     param([string]$JavaExe, [string]$ExpectedVersion)
 
-    # 回读 java 版本并复核主版本号，供 dev.ps1 / build.ps1 共用同一套判据。
+    # 回读 java 版本并复核主版本号，供调试与初始化共用。
     # java -version 输出走 stderr：在 $ErrorActionPreference='Stop' 下用
     # PowerShell 的 2>&1 会把 stderr 包装成 ErrorRecord 并抛
     # NativeCommandError（PS 5.1 经典坑），故经 cmd /c 合并后取纯文本。
