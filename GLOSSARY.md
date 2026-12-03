@@ -8,7 +8,7 @@
 1. 每个条目一个三级标题，标题即术语本身（可带英文别名）。
 2. 定义先说"是什么"，再说判定边界（什么算、什么不算），必要时写明判定依据的唯一定义在哪个共享层/哪份文档。
 3. **必须有 `_Avoid_` 行**：列出容易混用、必须回避的叫法，并说明为什么回避。
-4. 跨上下文项目拆 `CONTEXT-MAP.md` 指向各域的 `CONTEXT.md`（见 `docs/agents/domain.md`）。
+4. 跨上下文项目拆 `GLOSSARY-MAP.md` 指向各域的 `GLOSSARY.md`（见 `docs/agents/domain.md`）。
 5. 术语含义变更时，同步检查 `docs/adr/` 与踩坑记录中的用词。
 
 ## Language

@@ -20,7 +20,7 @@
 | 加/改业务功能 | `docs/踩坑记录.md` 对应模块段落（模块铁律） |
 | 查配置字段 / 对外接口 | `docs/配置与接口参考.md`（唯一权威） |
 | 目录结构 / 架构分层 | `docs/架构规范与红线.md` §7 |
-| 术语 / 决策记录 | `CONTEXT.md`、`docs/adr/`（阅读规则见 `docs/agents/domain.md`） |
+| 术语 / 决策记录 | `GLOSSARY.md`、`docs/adr/`（阅读规则见 `docs/agents/domain.md`） |
 | 版本历史 / 待办 | `docs/版本更新记录.md`（历史归档，日常开发无需阅读）；`TODO.md`（完成即删，发布与对话收尾主动核对） |
 | 域机制事实 | `docs/域机制.md`（领域机制的唯一权威，按业务域分小节） |
 | 建表 DDL / 种子数据 | `sql/`（`DDL.sql`、`init-data.sql`；可执行脚本，非规范正文） |

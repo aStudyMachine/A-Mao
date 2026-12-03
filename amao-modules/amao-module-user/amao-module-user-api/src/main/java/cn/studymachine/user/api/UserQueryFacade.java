@@ -10,7 +10,7 @@ import cn.studymachine.user.api.dto.UserDTO;
  * {@code *-service} 内部 Model/Mapper。</p>
  *
  * <p>契约：入参非法返回 {@code null} 或约定空对象，不抛业务异常给跨域调用方；
- * 字段语义变更须同步 {@code CONTEXT.md} 与调用方。</p>
+ * 字段语义变更须同步 {@code GLOSSARY.md} 与调用方。</p>
  */
 public interface UserQueryFacade {
 

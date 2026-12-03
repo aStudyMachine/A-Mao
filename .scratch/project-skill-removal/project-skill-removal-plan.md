@@ -17,6 +17,7 @@ date: 2026-12-03
 - 2026-12-03，从 `dev` 创建本地工作分支 `chore/261203-retire-project-skills`，已删除 15 项项目技能及其 24 个 Git 跟踪文件。`git diff --check HEAD` 通过，对应 12 项全局 `SKILL.md` 的哈希与删除前一致。
 - 本机实测 `.agents/setup_skills.ps1 -Check` 返回退出码 1，报告技能源目录不存在。旧桥接和文档承接仍待本方案获批后处理。删除尚未暂存或提交。
 - 复核时将工作分支更名为 `chore/261203-2131-退役项目技能`。已退役初始化桥接、更新项目文档指引，清理本机旧桥接脚本。PowerShell 语法和 BOM 校验通过，默认体检及 `-Stage Skills`、`-Stage Maven`、`-Stage Skills,Maven` 均返回 0。Maven 21 个模块通过。Codex 本机技能扫描已验证全局技能可用，不再发现项目技能。
+- 按作者指定的 `dev` 工作方式，将退役改动同步到 `dev` 工作区，并将项目术语入口统一为 `GLOSSARY.md`。
 
 ## 一、退役项目技能桥接
 
@@ -32,7 +33,7 @@ date: 2026-12-03
 | `release` | `docs/开发规范.md` §5 补齐版本标记核对清单、`TODO.md` 和 `.scratch/` 清场。分支与授权继续引用 §7。 |
 | `knowledge-distill` | 在 `docs/开发规范.md` §6 承接候选筛选、查重和确认步骤，引用 §5 的归档归属与现有【现象／根因／铁律】格式。 |
 | `implement`、`grilling`、`grill-with-docs` | 由 `AGENTS.md` 现有工作方式及项目规范承接方案确认、小步验证、术语与 ADR 落盘规则。计划仍使用 `.agents/plan/`，归档顺序沿用 `docs/agents/issue-tracker.md`。 |
-| `domain-modeling`、`tdd`、`diagnosing-bugs`、`codebase-design` | 通过 `AGENTS.md` 和 `docs/agents/domain.md` 明确项目术语入口为 `CONTEXT.md`，ADR 沿用 `docs/adr/`。 |
+| `domain-modeling`、`tdd`、`diagnosing-bugs`、`codebase-design` | 通过 `AGENTS.md` 和 `docs/agents/domain.md` 明确项目术语入口为 `GLOSSARY.md`，ADR 沿用 `docs/adr/`。 |
 | `code-review`、`to-spec`、`to-tickets` | 本地工单入口继续是 `docs/agents/issue-tracker.md`，规格与工单写入 `.scratch/`。确保相关任务先读项目入口。 |
 
 核对 `AGENTS.md`、`TODO.md`、`docs/版本更新记录.md` 的当前入口说明，以及 `docs/adr/0004-引入dev集成分支.md` 的回退指针。历史事件记录按原样保留。逐项对照删除基线，只将当前规范缺失的项目约定补回对应文档。
