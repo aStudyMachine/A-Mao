@@ -110,7 +110,7 @@ desktop.ini
 # Agent 与本机工具状态
 # ============================================================
 
-# Agent 专属目录（本地 junction；共享技能源 .agents/skills/ 入库）
+# Agent 专属本地目录
 .claude/
 .codebuddy/
 .zcode/
@@ -120,9 +120,8 @@ desktop.ini
 .trae/
 .codex/
 
-# .agents 仅保留共享技能目录，其余本地文件不纳入版本控制
-.agents/*
-!.agents/skills/
+# Agent 本地计划与配置
+.agents/
 
 # Agent 运行时个人文件
 SOUL.md

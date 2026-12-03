@@ -6,9 +6,8 @@
 #       破坏语法解析（开发规范 §2）。
 #
 # 定位：本机开发环境的「判据 + 原子阶段」入口。**默认只读体检，执行需显式声明。**
-#       四个原子阶段（可按需单选，互不隐式串联）：
+#       三个原子阶段（可按需单选，互不隐式串联）：
 #         Maven      : .env 读取 → 必填项 → JDK 校验 → 落点目录 → settings 渲染
-#         Skills     : 跨 Agent 技能桥接（调用 .agents\setup_skills.ps1）
 #         Middleware : WSL docker compose up -d → 等 healthy → 宿主端口可达性复核
 #         Data       : 种子数据幂等导入（sql\init-data.sql）→ 数据层机械校验
 #       阶段间前置条件由各阶段在动作前自行校验并给出"先做哪一步"的指引，
@@ -37,16 +36,13 @@
 #      修复命令，不允许拖到 Maven/Spring 阶段才看到笼统失败。
 #   9. 判据只采信当轮新鲜数据：容器健康与数据行数现查现判，不沿用
 #      "上次跑通过"的结论（架构规范 §4.2）。
-#  10. 技能桥接冲突（真实目录/其它链接占用）**不阻断**后续阶段：它只
-#      影响 AI Agent 读取项目技能，与"环境可用"无关；报错并给出人工
-#      处理指引即可，避免单个 junction 把整个初始化卡死。
-#  11. **判据实现只此一处（含 scripts\local-env.ps1 共享库）**：Agent 要
+#  10. **判据实现只此一处（含 scripts\local-env.ps1 共享库）**：Agent 要
 #      复核环境，应调用本脚本的阶段或共享库的 Test-\* 函数，禁止另写一套
 #      等价检查（架构规范 §4.1：同一判据复制两份必然漂移）。
 #
 # 用法：
 #   .\init.ps1                          # 只读体检全链路（默认；无任何副作用）
-#   .\init.ps1 -Apply                   # 执行全部四个阶段（幂等，可重复执行）
+#   .\init.ps1 -Apply                   # 执行全部三个阶段（幂等，可重复执行）
 #   .\init.ps1 -Stage Middleware        # 只执行指定阶段（可多个：-Stage Maven,Data）
 #   .\init.ps1 -Check                   # 与不传参数等价（显式写法，便于阅读）
 #
@@ -86,7 +82,7 @@ function New-SettingsContent {
     return $content
 }
 
-# ===================== 中间件与种子阶段（阶段 6-8）=====================
+# ===================== 中间件与种子阶段 =====================
 # 常量唯一权威：docker\docker-compose.yml（改端口/账号须两侧同步并更新
 # docs\配置与接口参考.md）。
 $script:MwContainers       = @("amao-mysql", "amao-redis", "amao-nacos")
@@ -222,7 +218,7 @@ function Pause-IfInteractive {
 
 # ===================== 模式与阶段选择 =====================
 # 默认只读：不写文件、不起容器、不导数据。执行需显式（-Apply / -Stage）。
-$script:AllStages = @('Maven', 'Skills', 'Middleware', 'Data')
+$script:AllStages = @('Maven', 'Middleware', 'Data')
 # -Check 是"只读体检"的显式写法，与不传参数等价；与执行类参数互斥，避免
 # "以为在体检、实际在写盘"的组合歧义。
 if ($Check -and ($Apply -or $Stage)) {
@@ -230,8 +226,15 @@ if ($Check -and ($Apply -or $Stage)) {
 }
 $script:ReadOnly = (-not $Apply) -and (-not $Stage)
 $script:SelectedStages = @()
-if ($Stage) { $script:SelectedStages = @($Stage | Select-Object -Unique) }
-elseif ($Apply) { $script:SelectedStages = $script:AllStages }
+if ($Stage) {
+    $script:SelectedStages = @($Stage | Where-Object { $_ -ne 'Skills' } | Select-Object -Unique)
+    if ($Stage -contains 'Skills') {
+        Write-Warning "Skills 阶段已退役，通用技能由 Agent 的全局配置提供。"
+        if ($script:SelectedStages.Count -eq 0) { exit 0 }
+    }
+} elseif ($Apply) {
+    $script:SelectedStages = $script:AllStages
+}
 $script:IssueCount = 0
 
 function Test-StageSelected {
@@ -397,54 +400,13 @@ try {
     }
 
     # ---- 前置探测：调试窗口宿主依赖（PowerShell 7）----
-    # 不阻断 Maven 链路，但技能桥接阶段（[5/8]）以它为宿主，缺失时该阶段
-    # 跳过并告警；dev.ps1 阶段 2b 的调试窗口同样依赖它。
+    # dev.ps1 阶段 2b 的调试窗口需要 PowerShell 7。这里只提示宿主缺失。
     $pwshPath = Test-Pwsh7
     if ($pwshPath) {
         Write-Host "       PowerShell 7 已就绪：$pwshPath" -ForegroundColor DarkGray
     } else {
-        Write-Host "       未检测到 PowerShell 7（pwsh.exe），技能桥接与 dev.ps1 调试窗口需要它：" -ForegroundColor Yellow
+        Write-Host "       未检测到 PowerShell 7（pwsh.exe），dev.ps1 调试窗口需要它：" -ForegroundColor Yellow
         Write-Host "       winget install --id Microsoft.PowerShell --source winget" -ForegroundColor Yellow
-    }
-
-    # ---- [skills] 跨 Agent 技能桥接 ----
-    $currentStage = '技能桥接'
-    $skillsStatus = '未选中'
-    if ($script:ReadOnly) {
-        # 委托 setup_skills.ps1 -Check 做判定：桥接状态的判据只有那一处实现，
-        # 这里只负责转述它的结论（架构规范 §4.1，纪律 11）。
-        if (-not $pwshPath) {
-            Write-Host "  [skills] （体检）无法判定：缺少 PowerShell 7 宿主（见上方安装命令）" -ForegroundColor Yellow
-            $skillsStatus = '无法判定'
-        } else {
-            $setupScript = Join-Path $Root ".agents\setup_skills.ps1"
-            & $pwshPath -NoProfile -File $setupScript -Check | Out-Host
-            if ($LASTEXITCODE -eq 2) {
-                # 与执行模式一致：冲突只告警、不计失败项（纪律 10）。
-                $skillsStatus = '冲突（需人工）'
-            } else {
-                $skillsStatus = '体检（见上方逐项）'
-            }
-        }
-    } elseif (-not (Test-StageSelected 'Skills')) {
-        Write-Host "  [skills] 未选中（-Stage 未含 Skills）：跳过" -ForegroundColor DarkYellow
-    } elseif (-not $pwshPath) {
-        Write-Host "  [5/8] 技能桥接：跳过（缺少 PowerShell 7 宿主，见上方安装命令）" -ForegroundColor Yellow
-    } else {
-        # 必须子进程调用：setup_skills.ps1 内部使用 exit，直接 & 调用会终止本会话。
-        $setupScript = Join-Path $Root ".agents\setup_skills.ps1"
-        if (-not (Test-Path -LiteralPath $setupScript -PathType Leaf)) {
-            throw "缺少技能桥接脚本：$setupScript（请确认仓库完整检出）"
-        }
-        & $pwshPath -NoProfile -File $setupScript | Out-Host
-        if ($LASTEXITCODE -ne 0) {
-            # 有意不阻断（纪律 8）：junction 冲突只影响 AI Agent 读取技能，
-            # 与"环境可用"无关，报错并给人工处理指引即可。
-            Write-Host "  [5/8] 技能桥接未完全成功（退出码 $LASTEXITCODE）：冲突项需人工处理（见上方逐项状态），不影响后续阶段。" -ForegroundColor Red
-            $skillsStatus = '冲突（需人工）'
-        } else {
-            $skillsStatus = '完成'
-        }
     }
 
     # ---- [middleware] 开发中间件就绪（WSL + docker compose）----
@@ -594,7 +556,7 @@ try {
             Write-Host "==> 体检完成：硬性条件全部满足（未写文件、未起容器、未导数据）" -ForegroundColor Green
         }
         Write-Host "  要执行（写盘 / 起容器 / 导数据）：.\init.ps1 -Apply" -ForegroundColor Cyan
-        Write-Host "  或按需只做某几段：.\init.ps1 -Stage <Maven|Skills|Middleware|Data>（可逗号并列）" -ForegroundColor DarkGray
+        Write-Host "  或按需只做某几段：.\init.ps1 -Stage <Maven|Middleware|Data>（可逗号并列）" -ForegroundColor DarkGray
     } else {
         Write-Host "==> 执行完成：$(Get-ModeLabel)" -ForegroundColor Green
     }
@@ -605,7 +567,6 @@ try {
         Write-Host "  分发包   : $env:USERPROFILE\.m2\wrapper\dists（未配置 MAVEN_USER_HOME，仍在 C 盘）" -ForegroundColor DarkGray
     }
     if ($target -ne '') { Write-Host "  settings : $target" -ForegroundColor DarkGray }
-    Write-Host "  技能桥接 : $skillsStatus" -ForegroundColor DarkGray
     Write-Host "  中间件   : $mwStatus" -ForegroundColor DarkGray
     Write-Host "  种子数据 : $seedStatus" -ForegroundColor DarkGray
 
@@ -616,7 +577,7 @@ try {
     Write-Host "    3) IDEA 同步  : Settings → Build Tools → Maven → User settings file 指向上面 settings；" -ForegroundColor DarkGray
     Write-Host "                    Local repository 留空（随 settings 的 localRepository 生效）" -ForegroundColor DarkGray
     Write-Host ""
-    Write-Host "  端到端校验（双服务都启动后执行；判据见 docs\开发环境搭建.md §4 第 11 条）：" -ForegroundColor Cyan
+    Write-Host "  端到端校验（双服务都启动后执行；判据见 docs\开发环境搭建.md §4「端到端闭环」）：" -ForegroundColor Cyan
     Write-Host '    登录：Invoke-RestMethod -Method Post -Uri http://127.0.0.1:9101/api/auth/login -ContentType application/json -Body ''{"username":"admin","password":"123456"}''' -ForegroundColor DarkGray
     Write-Host '    字典：$t = (Invoke-RestMethod -Method Post -Uri http://127.0.0.1:9101/api/auth/login -ContentType application/json -Body ''{"username":"admin","password":"123456"}'').data.tokenValue' -ForegroundColor DarkGray
     Write-Host '          Invoke-RestMethod -Method Post -Uri http://127.0.0.1:9100/api/dict/listDictValues -ContentType application/json -Headers @{Authorization = "Bearer $t"} -Body ''{"dictKey":"demo_status"}''' -ForegroundColor DarkGray

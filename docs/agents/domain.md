@@ -8,7 +8,7 @@ How the engineering skills should consume this repo's domain documentation when 
 - **`CONTEXT-MAP.md`** at the repo root if it exists: it points at one `CONTEXT.md` per context. Read each one relevant to the topic.
 - **`docs/adr/`**: read ADRs that touch the area you're about to work in. In multi-context repos, also check `<context>/docs/adr/` for context-scoped decisions.
 
-If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. Domain modeling creates them lazily when terms or decisions actually get resolved.
+If any of these files don't exist, **proceed silently**. Once a term or decision is confirmed and ready to record, add the term to the relevant `CONTEXT.md` or record the decision in the relevant `docs/adr/` directory.
 
 ## File structure
 
