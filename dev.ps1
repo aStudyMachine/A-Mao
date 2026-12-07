@@ -5,12 +5,12 @@
 #       PowerShell 5.1 会把无 BOM 的 UTF-8 按 ANSI 读取，中文直接
 #       破坏语法解析。
 #
-# 定位：环境准备与调试启动指令完全收敛至本脚本。禁止手动安装依赖到
+# 定位：本脚本负责 Windows 源码调试启动。禁止手动安装依赖到
 #       全局环境，禁止绕过本脚本直接启动。
 #
 # 本机私有配置：项目根 .env（不入库，模板 .env.example）+ scripts\
-#       local-env.ps1 公共库（解析/注入/settings 优先级）。首次使用先跑
-#       .\init.ps1 生成 .env 与 settings.xml；未配置 .env 时本脚本回退
+#       local-env.ps1 公共库（解析/注入/settings 优先级）。首次使用按
+#       《开发环境搭建》准备 .env 与 settings.xml；未配置 .env 时本脚本回退
 #       PATH 工具链探测，行为与引入该机制之前一致。
 #       前置依赖：PowerShell 7（阶段 2b 调试窗口宿主）——缺失即快速失败。
 #
@@ -145,7 +145,7 @@ if ($Unit -and $Unit.Count -gt 0) {
 # ---- 中间件可达性判据 ----
 # 端口清单与探测实现已收编到共享库 scripts\local-env.ps1
 # （Get-MiddlewareProbePorts / Test-TcpPort / Get-UnreachableMiddleware）：
-# init.ps1 与 dev.ps1 必须用同一套判据，两处各写一份必然漂移（架构规范 §4.1）。
+# 环境搭建检查与 dev.ps1 共用判据，避免实现漂移（架构规范 §4.1）。
 
 function Resolve-Toolchain {
     param([string[]]$Candidates, [string]$ExpectedVersion, [string]$UnitName)
@@ -212,13 +212,13 @@ try {
     $Module = Resolve-Module -ModulePath $Module
 
     # ---- 阶段 0.5：解析 settings.xml 路径（-s）----
-    # 优先级见 scripts\local-env.ps1::Get-MavenSettingsArgs（显式指定 > init 生成
+    # 优先级见 scripts\local-env.ps1::Get-MavenSettingsArgs（显式指定 > MAVEN_USER_HOME\settings.xml
     # > MAVEN_HOME\conf > 用户级 ~\.m2）。mvnw 不读 MAVEN_HOME\conf\settings.xml，
     # 必须靠 -s 显式指定（踩坑记录 通-10）。
     $script:MvnSettingsArgs = Get-MavenSettingsArgs -LocalEnv $script:LocalEnv -Root $Root
     if ($script:MvnSettingsArgs -eq '') {
         Write-Host "  提示：未找到 settings.xml，本次不带 -s（依赖落 Maven 默认仓库且无镜像加速）。" -ForegroundColor DarkYellow
-        Write-Host "        执行 .\init.ps1 -Stage Maven 可生成带 localRepository 与镜像的 settings。" -ForegroundColor DarkYellow
+        Write-Host "        按 docs\开发环境搭建.md §6 核对或准备本机 Maven settings。" -ForegroundColor DarkYellow
     } else {
         Write-Host "==> settings：$script:MvnSettingsArgs" -ForegroundColor DarkGray
     }
@@ -250,7 +250,7 @@ try {
         } elseif ($unreachable.Count -gt 0) {
             $detail = ($unreachable | ForEach-Object { "$($_.Name)(端口 $($_.Port))" }) -join "、"
             $portLine = "MySQL=$($effectivePorts['MYSQL_HOST_PORT']) / Redis=$($effectivePorts['REDIS_HOST_PORT']) / Nacos=$($effectivePorts['NACOS_HTTP_PORT'])（gRPC=$($effectivePorts['NACOS_GRPC_PORT'])）"
-            $repair = "中间件不可达：$detail（均探测 127.0.0.1）。`n  当前生效的宿主端口：$portLine（本机私有，可用项目根 .env 覆盖，见踩坑 通-17）。`n  修复：`n    1) wsl -u root service docker start`n    2) .\init.ps1 -Stage Middleware    # 生成 docker\.env 并 docker compose up -d（端口有变会重建容器）`n  确需在无中间件时启动（例如只验证启动链路）：加 -SkipMiddlewareCheck"
+            $repair = "中间件不可达：$detail（均探测 127.0.0.1）。`n  当前生效的宿主端口：$portLine（本机私有，可用项目根 .env 覆盖，见踩坑 通-17）。`n  按 docs\开发环境搭建.md §3.1 核对当前 Docker 环境和 Compose 端口后复查。`n  确需在无中间件时启动（例如只验证启动链路）：加 -SkipMiddlewareCheck"
             if ($Check) {
                 Write-Host "==> （体检）$repair" -ForegroundColor Yellow
             } else {
@@ -316,7 +316,7 @@ try {
     }
 
     Write-Host "==> 全部单元已启动（模块 $Module）。关闭对应调试窗口即停止；PID：$($started.Id -join ', ')" -ForegroundColor Green
-    Write-Host "  端到端校验（双服务都启动后执行）：命令与判据见 docs\开发环境搭建.md §4「端到端闭环」，或 .\init.ps1 末尾打印的命令。" -ForegroundColor DarkGray
+    Write-Host "  端到端校验（双服务都启动后执行）：命令与判据见 docs\开发环境搭建.md §4。" -ForegroundColor DarkGray
     exit 0
 }
 catch {

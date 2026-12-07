@@ -5,7 +5,7 @@
 #       PowerShell 5.1 会把无 BOM 的 UTF-8 按 ANSI 读取，中文直接
 #       破坏语法解析（开发规范 §2）。
 #
-# 定位：供 dev.ps1、init.ps1 及手工调用 Maven Wrapper 的会话引入。
+# 定位：供 dev.ps1、搭建环境和手工调用 Maven Wrapper 的会话引入。
 #       提供 .env 读取、环境变量注入、settings 解析和前置依赖探测函数。
 #
 # 兼容性：必须在 Windows PowerShell 5.1 与 PowerShell 7 下行为一致，
@@ -136,7 +136,7 @@ function Get-MavenSettingsArgs {
     # 解析 settings.xml 路径，返回给 mvnw 的 -s 参数（含引号），无命中返回空串。
     # 优先级（从高到低）：
     #   1) .env 的 MAVEN_SETTINGS（用户显式指定，不探测不生成）
-    #   2) MAVEN_USER_HOME\settings.xml（init.ps1 生成，推荐路径）
+    #   2) MAVEN_USER_HOME\settings.xml（项目推荐的本机配置位置）
     #   3) MAVEN_HOME\conf\settings.xml（沿用踩坑 通-10 的既有修复）
     #   4) %USERPROFILE%\.m2\settings.xml（最后兜底）
     # 路径统一用单引号包裹：路径含空格时，Start-Process / Invoke-Expression
@@ -225,7 +225,7 @@ function Test-JdkVersion {
 function Get-MiddlewareDefaultPorts {
     # 宿主端口**默认值**的权威定义点。docker\docker-compose.yml 的 `${VAR:-默认}`
     # 与两个 application.yaml 的同名占位符默认值必须与本表一致（改默认值须同轮
-    # 改这三处；不一致会被结构判据当场发现，见 Get-MiddlewarePortConfigIssue）。
+    # 改这三处；Get-MiddlewarePortConfigIssue 只校验有效端口和 Nacos 端口关系）。
     #
     # 为什么允许 .env 覆盖：端口可用性取决于本机 WinNAT/Hyper-V **动态**保留区间
     # （踩坑 通-17/通-9），每台设备不同——属机器私有事实，不该硬编码进仓库。
@@ -303,7 +303,7 @@ function New-MiddlewareComposeEnvContent {
     # 行尾必须 LF：这是给 Linux 侧 compose 读的文件。
     $ports = Get-MiddlewareEffectivePorts
     $lines = @(
-        '# 由 init.ps1 自项目根 .env 生成（本机私有事实，勿手工维护、不入库）',
+        '# 从项目根 .env 同步的宿主端口（生成物，勿手工维护、不入库）',
         '# 端口默认值定义处：scripts\local-env.ps1::Get-MiddlewareDefaultPorts',
         '# 覆盖方式：改项目根 .env 的 MYSQL_HOST_PORT / REDIS_HOST_PORT / NACOS_HTTP_PORT / NACOS_GRPC_PORT',
         "MYSQL_HOST_PORT=$($ports['MYSQL_HOST_PORT'])",
