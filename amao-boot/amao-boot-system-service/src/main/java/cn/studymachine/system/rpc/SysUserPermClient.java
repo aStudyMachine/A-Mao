@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
  * user-service 权限 RPC HTTP 契约（Feign 按服务名经 Nacos 注册发现 + LoadBalancer 寻址）。
  *
  * <p>路径与 {@code SysUserRpcController} 对齐：完整路径含 /api 前缀。
- * 统一 POST，参数走请求体（架构规范 §6）。</p>
+ * 统一 POST，参数走请求体（配置与接口参考 §2）。</p>
  */
 @FeignClient(
         name = "user-service",

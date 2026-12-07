@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 用户权限内部 RPC（供 system-service 等消费方 Feign 直连）。
  *
  * <p>路径挂在 /api/rpc/** 放行清单（ADR-0001）；本期无内部签名。
- * 统一 POST + 动词开头 camelCase 路径，参数走请求体（架构规范 §6）。</p>
+ * 统一 POST + 动词开头 camelCase 路径，参数走请求体（配置与接口参考 §2）。</p>
  */
 @RestController
 @RequestMapping("/rpc/user")

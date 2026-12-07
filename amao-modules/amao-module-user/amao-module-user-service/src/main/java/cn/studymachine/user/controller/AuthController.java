@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 登录认证接口。
  *
- * <p>统一 POST + 动词开头 camelCase 路径，参数走请求体（架构规范 §6）。</p>
+ * <p>统一 POST + 动词开头 camelCase 路径，参数走请求体（配置与接口参考 §2）。</p>
  */
 @RestController
 @RequestMapping("/auth")

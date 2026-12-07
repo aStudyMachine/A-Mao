@@ -3,7 +3,7 @@
 #
 # 注意：本文件含中文注释，必须保存为 UTF-8 with BOM 编码——Windows
 #       PowerShell 5.1 会把无 BOM 的 UTF-8 按 ANSI 读取，中文直接
-#       破坏语法解析（开发规范 §2）。
+#       破坏语法解析（开发规范 §1）。
 #
 # 定位：供 run-service.ps1、搭建环境和手工调用 Maven Wrapper 的会话引入。
 #       提供 .env 读取、环境变量注入、settings 解析和前置依赖探测函数。
@@ -157,8 +157,8 @@ function Get-MavenSettingsArgs {
 
 function Test-Pwsh7 {
     # 返回 pwsh.exe 的绝对路径；未找到或版本不是 7+ 返回 $null。
-    # 用途：Windows 下执行本项目 .ps1 脚本的**统一宿主**（见开发规范 §1 环境
-    # 纪律），以及 run-service.ps1 阶段 2b 的调试窗口宿主。缺失/版本不符时必须由
+    # 用途：Windows 下执行本项目 .ps1 脚本的**统一宿主**（见开发规范 §1），以及
+    # run-service.ps1 阶段 2b 的调试窗口宿主。缺失/版本不符时必须由
     # 调用方给出安装指引，否则 Start-Process 只会抛笼统的「启动失败」，真因
     # 被埋掉。
     #
@@ -322,7 +322,7 @@ function Test-TcpPort {
     # 为什么需要它：**容器 healthy ≠ 宿主可达**。WSL2 的 localhost 转发依赖
     # Windows 侧能绑定该端口，而 WinNAT/Hyper-V 动态保留区间会静默吞掉端口
     # （踩坑 通-9），于是"容器健康"与"应用连得上"相互分离——就绪判据不能只看
-    # 表面状态（开发规范 §1 环境纪律同源）。
+    # 表面状态（开发环境搭建 §4）。
     $client = New-Object System.Net.Sockets.TcpClient
     try {
         $task = $client.ConnectAsync($TargetHost, $Port)

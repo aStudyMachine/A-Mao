@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * 字典查询接口（权限点演示 + 闭环验证）。
  *
- * <p>统一 POST + 动词开头 camelCase 路径，参数走请求体（架构规范 §6）。</p>
+ * <p>统一 POST + 动词开头 camelCase 路径，参数走请求体（配置与接口参考 §2）。</p>
  */
 @RestController
 @RequestMapping("/dict")

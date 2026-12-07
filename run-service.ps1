@@ -145,7 +145,7 @@ if ($Unit -and $Unit.Count -gt 0) {
 # ---- 中间件可达性判据 ----
 # 端口清单与探测实现已收编到共享库 scripts\local-env.ps1
 # （Get-MiddlewareProbePorts / Test-TcpPort / Get-UnreachableMiddleware）：
-# 环境搭建检查与 run-service.ps1 共用判据，避免实现漂移（架构规范 §4.1）。
+# 环境搭建检查与 run-service.ps1 共用环境检查（开发规范 §1）。
 
 function Resolve-Toolchain {
     param([string[]]$Candidates, [string]$ExpectedVersion, [string]$UnitName)

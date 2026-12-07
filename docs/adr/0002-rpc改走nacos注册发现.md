@@ -10,7 +10,7 @@
 ## 决策
 
 1. `@FeignClient` 去掉 `url` 属性，仅保留 `name = "user-service"`，按服务名经 Nacos 注册发现 + LoadBalancer 客户端负载均衡寻址。
-2. `spring-cloud-starter-loadbalancer` 收编进 `amao-cloud-nacos` starter（跨模块共性，红线 §4.1），随 starter 自动可用。
+2. `spring-cloud-starter-loadbalancer` 收编进 `amao-cloud-nacos` starter，随 starter 自动可用。模块归属见 [架构设计](../架构设计.md#1-模块与依赖)。
 3. 删除已无引用的配置键 `rpc.user-service.url`，并同步移除《配置与接口参考.md》条目。
 
 ## 理由
