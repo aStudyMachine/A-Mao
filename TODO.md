@@ -4,7 +4,7 @@
 
 ## 近期待办
 
-- [ ] **端到端闭环机械化**（`docs/开发环境搭建.md` §4）——现状：按环境搭建文档验证双服务闭环。下一步：给 `dev.ps1` 加 `-Verify`（启动后轮询 9100/9101 → 登录 → 带 token 查字典），需先定"双服务就绪判定"与"调试窗口异步启动"的配合方案。
+- [ ] **端到端闭环机械化**（`docs/开发环境搭建.md` §4）——现状：按环境搭建文档验证双服务闭环。下一步：给 `run-service.ps1` 加 `-Verify`（启动后轮询 9100/9101 → 登录 → 带 token 查字典），需先定"双服务就绪判定"与"调试窗口异步启动"的配合方案。
 - [ ] 建立前端 Vue 3 工程，登记前端调试和构建命令，并启用 OpenAPI 契约生成（架构规范 §4.1）。
 - [ ] RBAC 管理端 CRUD / 菜单树——登录鉴权最小闭环已落地，管理端后续迭代。
 - [ ] `/api/rpc/**` 内部签名——本期放行（ADR-0001），后续收紧。
@@ -19,7 +19,7 @@
 - [ ] Spring Cloud Alibaba 2025.1.0.0 与 Spring Boot 4.0.8 的兼容性观察——本期已定 Feign 直连方案，Nacos 单独立项；若 nacos/服务发现出现异常，优先核对版本矩阵。
 - [ ] MetaObjectHandler 审计字段自动填充（create_by/creator_name/update_by/updater_name）仍注释未实现——写库路径需手工填或后续补齐；种子 SQL 已手工填。
 - [ ] Sa-Token Redisson starter 与既有 redisson-spring-boot-starter 自动装配共存情况——双服务启动后关注会话读写是否异常。
-- [ ] Linux 调试入口对等——Linux 按 `docs/开发环境搭建.md` §3.4 使用 Maven 两段式启动，Windows 通过 `dev.ps1` 调试。
+- [ ] Linux 调试入口对等——Linux 按 `docs/开发环境搭建.md` §3.4 使用 Maven 两段式启动，Windows 通过 `run-service.ps1` 调试。
 - [ ] 设备/实例标识进日志——多设备并行跑同名服务时，现有 traceId + userId 无法归属到"哪台设备哪个实例"；如需，须按配置字段登记 `docs/配置与接口参考.md` 并取安全侧默认。
 
 ## 等外部输入

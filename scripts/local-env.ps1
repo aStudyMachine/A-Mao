@@ -5,12 +5,12 @@
 #       PowerShell 5.1 会把无 BOM 的 UTF-8 按 ANSI 读取，中文直接
 #       破坏语法解析（开发规范 §2）。
 #
-# 定位：供 dev.ps1、搭建环境和手工调用 Maven Wrapper 的会话引入。
+# 定位：供 run-service.ps1、搭建环境和手工调用 Maven Wrapper 的会话引入。
 #       提供 .env 读取、环境变量注入、settings 解析和前置依赖探测函数。
 #
 # 兼容性：必须在 Windows PowerShell 5.1 与 PowerShell 7 下行为一致，
 #       故只使用两者交集语法。原因：mvnw.cmd 内部固定调用 PS 5.1
-#       （取 $HOME 算分发包目录），而 dev.ps1 阶段 2b 的调试窗口固定
+#       （取 $HOME 算分发包目录），而 run-service.ps1 阶段 2b 的调试窗口固定
 #       用 pwsh 7，两条链路共存。
 #
 # 对照关系（三把钥匙各管一处，不可混用）：
@@ -140,7 +140,7 @@ function Get-MavenSettingsArgs {
     #   3) MAVEN_HOME\conf\settings.xml（沿用踩坑 通-10 的既有修复）
     #   4) %USERPROFILE%\.m2\settings.xml（最后兜底）
     # 路径统一用单引号包裹：路径含空格时，Start-Process / Invoke-Expression
-    # 的字符串拼接不会被截断（PS 5.1 经典坑，见 dev.ps1 既有注释）。
+    # 的字符串拼接不会被截断（PS 5.1 经典坑，见 run-service.ps1 既有注释）。
     $candidates = @()
     if ($LocalEnv -and $LocalEnv.MavenSettings -ne '') { $candidates += $LocalEnv.MavenSettings }
     if ($LocalEnv -and $LocalEnv.MavenUserHome -ne '') { $candidates += (Join-Path $LocalEnv.MavenUserHome "settings.xml") }
@@ -158,7 +158,7 @@ function Get-MavenSettingsArgs {
 function Test-Pwsh7 {
     # 返回 pwsh.exe 的绝对路径；未找到或版本不是 7+ 返回 $null。
     # 用途：Windows 下执行本项目 .ps1 脚本的**统一宿主**（见开发规范 §1 环境
-    # 纪律），以及 dev.ps1 阶段 2b 的调试窗口宿主。缺失/版本不符时必须由
+    # 纪律），以及 run-service.ps1 阶段 2b 的调试窗口宿主。缺失/版本不符时必须由
     # 调用方给出安装指引，否则 Start-Process 只会抛笼统的「启动失败」，真因
     # 被埋掉。
     #

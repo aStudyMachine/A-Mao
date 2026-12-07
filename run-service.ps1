@@ -1,5 +1,5 @@
 ﻿# =====================================================================
-# dev.ps1 — 源码调试唯一入口（A-Mao 后端单元）
+# run-service.ps1 — 源码调试唯一入口（A-Mao 后端单元）
 #
 # 注意：本文件含中文注释，必须保存为 UTF-8 with BOM 编码——Windows
 #       PowerShell 5.1 会把无 BOM 的 UTF-8 按 ANSI 读取，中文直接
@@ -45,10 +45,10 @@
 #      「中间件不可达」这一个结论上，并直接给出修复命令。
 #
 # 用法：
-#   .\dev.ps1 -Module amao-boot/amao-boot-user-service                # 环境检查 + 启动该模块
-#   .\dev.ps1 -Module amao-boot/amao-boot-user-service -Check         # 仅做环境检查，不启动
-#   .\dev.ps1 -Module amao-boot/amao-boot-user-service -Unit backend  # 只启动指定单元（可多个：-Unit a,b）
-#   .\dev.ps1 -Module amao-boot/amao-boot-user-service -SkipMiddlewareCheck  # 跳中间件可达性校验
+#   .\run-service.ps1 -Module amao-boot/amao-boot-user-service                # 环境检查 + 启动该模块
+#   .\run-service.ps1 -Module amao-boot/amao-boot-user-service -Check         # 仅做环境检查，不启动
+#   .\run-service.ps1 -Module amao-boot/amao-boot-user-service -Unit backend  # 只启动指定单元（可多个：-Unit a,b）
+#   .\run-service.ps1 -Module amao-boot/amao-boot-user-service -SkipMiddlewareCheck  # 跳中间件可达性校验
 #
 #   -Module 必填：不传即报错并列出可用模块（本脚本不做任何模块的默认假设）。
 # =====================================================================
@@ -145,7 +145,7 @@ if ($Unit -and $Unit.Count -gt 0) {
 # ---- 中间件可达性判据 ----
 # 端口清单与探测实现已收编到共享库 scripts\local-env.ps1
 # （Get-MiddlewareProbePorts / Test-TcpPort / Get-UnreachableMiddleware）：
-# 环境搭建检查与 dev.ps1 共用判据，避免实现漂移（架构规范 §4.1）。
+# 环境搭建检查与 run-service.ps1 共用判据，避免实现漂移（架构规范 §4.1）。
 
 function Resolve-Toolchain {
     param([string[]]$Candidates, [string]$ExpectedVersion, [string]$UnitName)
@@ -277,7 +277,7 @@ try {
     # Start-Process，报错只会是笼统的「启动失败」，真因被埋掉，故前移。
     $script:PwshPath = Test-Pwsh7
     if (-not $script:PwshPath) {
-        throw "未检测到 PowerShell 7（pwsh.exe）：dev.ps1 的调试窗口依赖它。`n  安装：winget install --id Microsoft.PowerShell --source winget`n  安装后重开终端再执行（PATH 需刷新）。"
+        throw "未检测到 PowerShell 7（pwsh.exe）：run-service.ps1 的调试窗口依赖它。`n  安装：winget install --id Microsoft.PowerShell --source winget`n  安装后重开终端再执行（PATH 需刷新）。"
     }
     Write-Host "==> 调试窗口宿主：$script:PwshPath" -ForegroundColor DarkGray
 
