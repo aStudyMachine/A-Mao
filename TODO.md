@@ -18,7 +18,6 @@
 
 - [ ] Spring Cloud Alibaba 2025.1.0.0 与 Spring Boot 4.0.8 的兼容性观察。当前 Feign 按服务名经 Nacos 发现，注册或发现异常时核对依赖版本组合。
 - [ ] MetaObjectHandler 审计字段自动填充（create_by/creator_name/update_by/updater_name）仍注释未实现——写库路径需手工填或后续补齐；种子 SQL 已手工填。
-- [ ] Sa-Token Redisson starter 与既有 redisson-spring-boot-starter 自动装配共存情况——双服务启动后关注会话读写是否异常。
 - [ ] Linux 调试入口对等——Linux 按 `docs/开发环境搭建.md` §3.4 使用 Maven 两段式启动，Windows 通过 `run-service.ps1` 调试。
 - [ ] 设备/实例标识进日志——多设备并行跑同名服务时，现有请求链路标识无法直接辨认设备或进程实例。
 

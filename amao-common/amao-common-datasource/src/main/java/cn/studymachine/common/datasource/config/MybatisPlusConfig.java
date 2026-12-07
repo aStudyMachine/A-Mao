@@ -1,26 +1,25 @@
 package cn.studymachine.common.datasource.config;
 
 import com.baomidou.mybatisplus.annotation.DbType;
-import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.OptimisticLockerInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
-import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
+ * 注册共享的 MyBatis-Plus 插件和审计字段填充。Mapper 的扫描范围由各启动模块声明。
+ *
  * @author wukun
  * @since 2024/03/13
  */
 @Configuration
-@MapperScan({"cn.studymachine.user.mapper", "cn.studymachine.system.mapper"})
 public class MybatisPlusConfig {
 
     /**
-     * 新的分页插件,一缓和二缓遵循mybatis的规则,需要设置 MybatisConfiguration#useDeprecatedExecutor = false 避免缓存出现问题
+     * 为业务 Mapper 注册 MySQL 分页和基于实体版本字段的乐观锁。
      *
-     * @return mybatis plus interceptor
+     * @return MyBatis-Plus 拦截器链
      */
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
@@ -34,9 +33,9 @@ public class MybatisPlusConfig {
     }
 
     /**
-     * 审计字段自动填充
+     * 注册共享的审计字段填充处理器。
      *
-     * @return {@link MetaObjectHandler}
+     * @return 审计字段填充处理器
      */
     @Bean
     public MybatisPlusMetaObjectHandler mybatisPlusMetaObjectHandler() {

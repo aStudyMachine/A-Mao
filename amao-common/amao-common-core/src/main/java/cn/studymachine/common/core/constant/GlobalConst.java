@@ -16,8 +16,7 @@ public class GlobalConst {
     public static final String BASE_API_PREFIX = "/api";
 
     /**
-     * 统一 链路追踪 traceId key值
-     * 包括 http header ,  logback MDC key , 以及 http 请求参数中的链路追踪id 参数名
+     * HTTP 链路追踪头及 MDC 共用的键名，跨服务请求沿用该标识。
      */
     public static final String TRACE_ID_KEY = "traceId";
 }

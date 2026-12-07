@@ -1,8 +1,8 @@
 package cn.studymachine.common.redis.manager;
 
-import cn.studymachine.common.redis.util.RedisUtils;
 import org.redisson.api.RMap;
 import org.redisson.api.RMapCache;
+import org.redisson.api.RedissonClient;
 import org.redisson.spring.cache.CacheConfig;
 import org.redisson.spring.cache.RedissonCache;
 import org.springframework.boot.convert.DurationStyle;
@@ -18,17 +18,16 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * A {@link CacheManager} implementation
- * backed by Redisson instance.
- * <p>
- * 修改 RedissonSpringCacheManager 源码
- * 重写 cacheName 处理方法 支持多参数
+ * 基于 Redisson 的缓存管理器。缓存名可按“名称#存活时间#空闲时间#最大条数”附加策略，
+ * 同名缓存使用首次创建时的配置。
  *
  * @author wukun
  * @since 2024/03/22
  */
 @SuppressWarnings("unchecked")
 public class PlusSpringCacheManager implements CacheManager {
+
+    private final RedissonClient redissonClient;
 
     private boolean dynamic = true;
 
@@ -40,42 +39,37 @@ public class PlusSpringCacheManager implements CacheManager {
     ConcurrentMap<String, Cache> instanceMap = new ConcurrentHashMap<>();
 
     /**
-     * Creates CacheManager supplied by Redisson instance
+     * 使用应用的共享客户端连接 Redis。
+     *
+     * @param redissonClient 缓存使用的客户端
      */
-    public PlusSpringCacheManager() {
+    public PlusSpringCacheManager(RedissonClient redissonClient) {
+        this.redissonClient = redissonClient;
     }
 
 
     /**
-     * Defines possibility of storing {@code null} values.
-     * <p>
-     * Default is <code>true</code>
+     * 设置缓存是否可以保存空值。默认允许。
      *
-     * @param allowNullValues stores if <code>true</code>
+     * @param allowNullValues 是否允许缓存空值
      */
     public void setAllowNullValues(boolean allowNullValues) {
         this.allowNullValues = allowNullValues;
     }
 
     /**
-     * Defines if cache aware of Spring-managed transactions.
-     * If {@code true} put/evict operations are executed only for successful transaction in after-commit phase.
-     * <p>
-     * Default is <code>false</code>
+     * 设置缓存是否跟随 Spring 事务。默认在事务提交后执行常规缓存写入和删除。
      *
-     * @param transactionAware cache is transaction aware if <code>true</code>
+     * @param transactionAware 是否跟随 Spring 事务
      */
     public void setTransactionAware(boolean transactionAware) {
         this.transactionAware = transactionAware;
     }
 
     /**
-     * Defines 'fixed' cache names.
-     * A new cache instance will not be created in dynamic for non-defined names.
-     * <p>
-     * `null` parameter setups dynamic mode
+     * 预先创建指定缓存并停止按需创建。传入 {@code null} 可恢复按需创建。
      *
-     * @param names of caches
+     * @param names 缓存名称
      */
     public void setCacheNames(Collection<String> names) {
         if (names != null) {
@@ -89,9 +83,9 @@ public class PlusSpringCacheManager implements CacheManager {
     }
 
     /**
-     * Set cache config mapped by cache name
+     * 按缓存名登记过期与容量配置。
      *
-     * @param config object
+     * @param config 缓存名及对应策略
      */
     public void setConfig(Map<String, ? extends CacheConfig> config) {
         this.configMap = (Map<String, CacheConfig>) config;
@@ -132,14 +126,14 @@ public class PlusSpringCacheManager implements CacheManager {
         }
 
         if (config.getMaxIdleTime() == 0 && config.getTTL() == 0 && config.getMaxSize() == 0) {
-            return createMap(name, config);
+            return createMap(name);
         }
 
         return createMapCache(name, config);
     }
 
-    private Cache createMap(String name, CacheConfig config) {
-        RMap<Object, Object> map = RedisUtils.getClient().getMap(name);
+    private Cache createMap(String name) {
+        RMap<Object, Object> map = redissonClient.getMap(name);
 
         Cache cache = new RedissonCache(map, allowNullValues);
         if (transactionAware) {
@@ -153,7 +147,7 @@ public class PlusSpringCacheManager implements CacheManager {
     }
 
     private Cache createMapCache(String name, CacheConfig config) {
-        RMapCache<Object, Object> map = RedisUtils.getClient().getMapCache(name);
+        RMapCache<Object, Object> map = redissonClient.getMapCache(name);
 
         Cache cache = new RedissonCache(map, config, allowNullValues);
         if (transactionAware) {

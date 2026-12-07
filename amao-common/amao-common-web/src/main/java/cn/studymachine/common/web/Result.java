@@ -49,11 +49,25 @@ public class Result<T> implements Serializable {
     }
 
     public static <T> Result<T> fail(ResultCode code) {
-        return build(null, code.getCode(), code.getMessage());
+        return fail(code.getCode(), code.getMessage());
     }
 
     public static <T> Result<T> fail(ResultCode code, String msg) {
-        return build(null, code.getCode(), msg);
+        return fail(code.getCode(), msg);
+    }
+
+    /**
+     * 构造没有响应数据的失败结果，保留调用方指定的业务错误码。
+     * 失败路径误传成功码时按通用失败处理。
+     *
+     * @param code 非零错误码
+     * @param msg 可返回给客户端的错误说明
+     * @param <T> 响应数据类型
+     * @return 失败响应
+     */
+    public static <T> Result<T> fail(int code, String msg) {
+        int failureCode = code == ResultCode.SUCCESS.getCode() ? ResultCode.FAILURE.getCode() : code;
+        return build(null, failureCode, msg);
     }
 
 

@@ -1,8 +1,7 @@
 package cn.studymachine.common.redis;
 
 /**
- * 所有 redis key 的定义, 都需要实现的枚举接口
- * 具体的使用方式, 可以参考 {@link TestRedisKeyEnum}
+ * Redis 键的定义契约，业务域可用枚举集中维护键模板和过期时间。
  *
  * @author wukun
  * @since 2024 /3/6
@@ -10,33 +9,33 @@ package cn.studymachine.common.redis;
 public interface IRedisKey {
 
     /**
-     * key名, 相当于key的描述
+     * Redis 键的用途描述。
      *
-     * @return the name
+     * @return 键的描述
      */
     String getName();
 
     /**
-     * redis key 模板字符串 , 包含 `{}` 占位符
+     * Redis 键模板，使用 {@link String#format} 占位符，例如 {@code user:%s}。
      *
-     * @return the complete key
+     * @return 带占位符的键模板
      */
     String getKeyPattern();
 
     /**
-     * 获取具体的的key (格式化之后的key)
+     * 将调用方参数填入键模板。
      *
-     * @param args the args
-     * @return the complete key
+     * @param args 按模板顺序传入的参数
+     * @return 格式化后的完整 Redis 键
      */
     default String getConcreteKey(Object... args) {
         return String.format(getKeyPattern(), args);
     }
 
     /**
-     * 该key的过期时间, 单位:ms , -1:表示永不过期
+     * 返回该键约定的过期时间。
      *
-     * @return the expired time
+     * @return 毫秒数，-1 表示长期保留
      */
     long getExpiredTime();
 

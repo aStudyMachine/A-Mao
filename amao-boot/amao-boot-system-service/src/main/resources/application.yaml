@@ -3,6 +3,11 @@ server:
   # HTTP 监听端口（system-service 对外 9100）
   port: 9100
 
+logging:
+  pattern:
+    # 将共享 Web 层绑定的 traceId 写入日志，便于与 user-service 对照。
+    correlation: '[%X{traceId:--}] '
+
 spring:
   application:
     # 应用名：Feign 目标、Redisson clientName、日志标识

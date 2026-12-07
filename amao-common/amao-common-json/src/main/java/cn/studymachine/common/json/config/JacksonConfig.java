@@ -2,12 +2,10 @@ package cn.studymachine.common.json.config;
 
 import cn.studymachine.common.json.deserial.MultiDateDeserializer;
 import cn.studymachine.common.json.serial.BigNumberSerializer;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
-import tools.jackson.databind.DefaultTyping;
 import tools.jackson.databind.ext.javatime.deser.LocalDateTimeDeserializer;
 import tools.jackson.databind.ext.javatime.ser.LocalDateTimeSerializer;
 import tools.jackson.databind.module.SimpleModule;
@@ -28,7 +26,6 @@ import java.util.TimeZone;
  * @author wukun
  * @since 2024-11-27
  */
-@Slf4j
 @AutoConfiguration(before = JacksonAutoConfiguration.class)
 public class JacksonConfig {
 
@@ -58,7 +55,6 @@ public class JacksonConfig {
 
             builder.addModule(javaTimeModule);
             builder.defaultTimeZone(TimeZone.getDefault());
-            log.debug("初始化 jackson 配置");
         };
     }
 

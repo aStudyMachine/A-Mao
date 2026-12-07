@@ -6,6 +6,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 记录方法级链路日志。默认只记录方法和执行结果，可选记录参数数量或返回类型。
+ *
  * @author wukun
  * @since 2024/6/8
  */
@@ -14,17 +16,17 @@ import java.lang.annotation.Target;
 public @interface TraceLog {
 
     /**
-     * 方法执行完成后是否清除MDC中的traceId
+     * 方法退出时清理由切面创建的 traceId，已有的上游 traceId 由其创建者管理。
      */
     boolean clearTraceId() default true;
 
     /**
-     * 是否打印出参
+     * 是否记录返回类型。
      */
-    boolean printOutParam() default true;
+    boolean printOutParam() default false;
 
     /**
-     * 是否打印入参
+     * 是否记录参数数量。
      */
-    boolean printInParam() default true;
+    boolean printInParam() default false;
 }

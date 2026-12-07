@@ -31,11 +31,6 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
-        <!--        <dependency>-->
-        <!--            <groupId>cn.studymachine</groupId>-->
-        <!--            <artifactId>amao-common-tracelog</artifactId>-->
-        <!--        </dependency>-->
-
     </dependencies>
 
 </project>

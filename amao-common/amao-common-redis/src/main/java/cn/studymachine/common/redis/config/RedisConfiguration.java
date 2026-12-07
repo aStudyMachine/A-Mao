@@ -3,7 +3,6 @@ package cn.studymachine.common.redis.config;
 import cn.hutool.v7.core.util.ObjUtil;
 import cn.studymachine.common.redis.config.properties.RedissonProperties;
 import cn.studymachine.common.redis.handler.KeyPrefixHandler;
-import cn.studymachine.common.redis.manager.PlusSpringCacheManager;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import lombok.RequiredArgsConstructor;
@@ -15,8 +14,6 @@ import org.redisson.spring.starter.RedissonAutoConfigurationCustomizer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.cache.CacheManager;
-import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import tools.jackson.databind.DefaultTyping;
 import tools.jackson.databind.DatabindContext;
@@ -25,6 +22,8 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.jsontype.PolymorphicTypeValidator;
 
 /**
+ * 配置共享 Redisson 客户端。登录会话依赖此配置，Spring Cache 由独立的按需配置启用。
+ *
  * redis配置
  *
  * @author wukun
@@ -32,7 +31,6 @@ import tools.jackson.databind.jsontype.PolymorphicTypeValidator;
  */
 @Slf4j
 @AutoConfiguration
-@EnableCaching
 @EnableConfigurationProperties(RedissonProperties.class)
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 public class RedisConfiguration {
@@ -112,14 +110,6 @@ public class RedisConfiguration {
             }
             log.info("初始化 redis 配置");
         };
-    }
-
-    /**
-     * 自定义缓存管理器 整合spring-cache
-     */
-    @Bean
-    public CacheManager cacheManager() {
-        return new PlusSpringCacheManager();
     }
 
     /*

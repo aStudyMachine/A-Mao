@@ -35,7 +35,18 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-jackson</artifactId>
         </dependency>
+        <!-- JacksonConfig 在本模块声明自动配置，由本模块直接提供注解依赖。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
         <!--</editor-fold>-->
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
 
     </dependencies>
 </project>

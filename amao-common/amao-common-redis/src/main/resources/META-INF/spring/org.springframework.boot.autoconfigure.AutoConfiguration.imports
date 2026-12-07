@@ -1,1 +1,2 @@
 cn.studymachine.common.redis.config.RedisConfiguration
+cn.studymachine.common.redis.config.RedisCacheAutoConfiguration

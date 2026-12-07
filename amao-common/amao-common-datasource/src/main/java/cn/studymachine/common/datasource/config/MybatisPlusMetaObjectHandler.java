@@ -11,6 +11,8 @@ import org.springframework.util.ClassUtils;
 import java.nio.charset.Charset;
 import java.util.Date;
 
+import static cn.studymachine.common.core.constant.GlobalConst.TRACE_ID_KEY;
+
 /**
  * MybatisPlus 字段自动填充策略配置
  *
@@ -35,7 +37,7 @@ public class MybatisPlusMetaObjectHandler implements MetaObjectHandler {
         // fillValIfNullByName(BaseModel.Fields.deleted, 0, metaObject, false);
 
         // traceId
-        String traceId = MDC.get("traceId");
+        String traceId = MDC.get(TRACE_ID_KEY);
         if (StrUtil.isNotBlank(traceId)) {
             fillValIfNullByName(BaseModel.Fields.traceId, traceId, metaObject, false);
         }

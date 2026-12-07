@@ -2,75 +2,59 @@ package cn.studymachine.common.tracelog.aspect;
 
 import cn.hutool.v7.core.data.id.IdUtil;
 import cn.studymachine.common.tracelog.annotation.TraceLog;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.slf4j.MDC;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
+import static cn.studymachine.common.core.constant.GlobalConst.TRACE_ID_KEY;
 
 /**
+ * 在调用者的链路上下文中记录方法执行，参数和返回值内容留在业务层。
+ *
  * @author wukun
  * @since 2024/12/7
  */
-@Component
-@RequiredArgsConstructor(onConstructor_ = {@Autowired})
 @Slf4j
 @Aspect
 public class TraceLogAspect {
 
-    /*---------------------------------------------- Fields ~ ----------------------------------------------*/
-
-    public static final String TRACE_ID = "traceId";
-
-    /*---------------------------------------------- Methods ~ ----------------------------------------------*/
-
     /**
-     * cn.studymachine.common.tracelog.annotation.TraceLog 注解切面
-     * - 如果方法上有该注解, 则打印方法名, 类名, 参数, 返回值
-     * - 如果 当前 mdc 中没有 traceId, 则生成一个 traceId
+     * 继承或创建本次调用的链路标识，原样返回结果或抛出业务异常。
      *
-     * @param joinPoint the join point
-     * @param traceLog  the trace log
-     * @return the object
-     * @throws Throwable the throwable
+     * @param joinPoint 被调用的方法
+     * @param traceLog 该方法的日志选项
+     * @return 被调用方法的返回值
+     * @throws Throwable 被调用方法抛出的异常
      */
     @Around("@annotation(traceLog)")
     public Object traceLog(ProceedingJoinPoint joinPoint, TraceLog traceLog) throws Throwable {
-        if (log.isDebugEnabled()) {
-            log.debug("trace log aspect");
+        boolean ownsTraceId = MDC.get(TRACE_ID_KEY) == null;
+        if (ownsTraceId) {
+            MDC.put(TRACE_ID_KEY, IdUtil.simpleUUID());
         }
 
-        // 如果当前 mdc 中没有 traceId, 则生成一个 traceId
-        if (MDC.get(TRACE_ID) == null) {
-            MDC.put(TRACE_ID, IdUtil.simpleUUID());
+        String method = joinPoint.getSignature().toShortString();
+        try {
+            if (traceLog.printInParam()) {
+                log.debug("方法入参, method={}, count={}", method, joinPoint.getArgs().length);
+            }
+            Object result = joinPoint.proceed();
+            if (traceLog.printOutParam()) {
+                String resultType = result == null ? "null" : result.getClass().getSimpleName();
+                log.debug("方法返回, method={}, type={}", method, resultType);
+            }
+            log.debug("方法执行成功, method={}", method);
+            return result;
+        } catch (Throwable failure) {
+            log.debug("方法执行失败, method={}, failure={}", method, failure.getClass().getSimpleName());
+            throw failure;
+        } finally {
+            // 被注解的方法共享调用者的 MDC。异常退出时同样只清理本切面的标识。
+            if (ownsTraceId && traceLog.clearTraceId()) {
+                MDC.remove(TRACE_ID_KEY);
+            }
         }
-
-        // 获取方法名
-        String methodName = joinPoint.getSignature().getName();
-        // 获取类名
-        String className = joinPoint.getTarget().getClass().getName();
-        // 获取参数
-        Object[] args = joinPoint.getArgs();
-        // 打印日志
-        if (traceLog.printInParam()) {
-            log.info("--- 类名:{}, 方法名:{}, 参数:{} ---", className, methodName, args);
-        }
-
-        // 执行方法
-        Object result = joinPoint.proceed();
-        // 打印日志
-        if (traceLog.printOutParam()) {
-            log.info("--- 类名:{}, 方法名:{}, 返回值:{} ---", className, methodName, result);
-        }
-
-        if (traceLog.clearTraceId()) {
-            MDC.remove(TRACE_ID);
-        }
-
-        return result;
     }
 }

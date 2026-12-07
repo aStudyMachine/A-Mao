@@ -3,6 +3,11 @@ server:
   # HTTP 监听端口（user-service 对外 9101）
   port: 9101
 
+logging:
+  pattern:
+    # 将共享 Web 层绑定的 traceId 写入日志，便于与 system-service 对照。
+    correlation: '[%X{traceId:--}] '
+
 spring:
   application:
     # 服务名：Nacos 注册名、Redisson clientName、日志标识共用
