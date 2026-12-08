@@ -14,6 +14,7 @@
     <modules>
         <module>amao-module-user-api</module>
         <module>amao-module-user-service</module>
+        <module>amao-module-user-rpc-client</module>
     </modules>
 
     <properties>

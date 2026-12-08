@@ -1,8 +1,9 @@
-package cn.studymachine.system.rpc;
+package cn.studymachine.user.rpc.client;
 
 import cn.studymachine.common.web.Result;
-import cn.studymachine.user.api.dto.GetUserPermReqDTO;
 import cn.studymachine.user.api.dto.UserPermDTO;
+import cn.studymachine.user.api.rpc.GetUserPermReqDTO;
+import cn.studymachine.user.api.rpc.UserPermRpcPaths;
 import feign.RequestInterceptor;
 import org.slf4j.MDC;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -10,19 +11,19 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import static cn.studymachine.common.core.constant.GlobalConst.BASE_API_PREFIX;
 import static cn.studymachine.common.core.constant.GlobalConst.TRACE_ID_KEY;
 
 /**
- * user-service 权限 RPC HTTP 契约（Feign 按服务名经 Nacos 注册发现 + LoadBalancer 寻址）。
+ * 用户域提供的权限查询客户端。调用方启用该客户端后，Feign 按服务名发现 user-service。
  *
- * <p>路径与 {@code SysUserRpcController} 对齐：完整路径含 /api 前缀。
- * 统一 POST，参数走请求体（配置与接口参考 §2）。</p>
+ * <p>路由与提供方共用 {@link UserPermRpcPaths}，请求体和响应沿用该服务的 DTO。</p>
  */
 @FeignClient(
         name = "user-service",
-        path = "/api/rpc/user",
-        configuration = SysUserPermClient.TraceConfiguration.class)
-public interface SysUserPermClient {
+        path = BASE_API_PREFIX + UserPermRpcPaths.BASE_PATH,
+        configuration = UserPermClient.TraceConfiguration.class)
+public interface UserPermClient {
 
     /**
      * 按 userId 查询角色/权限标识。
@@ -30,7 +31,7 @@ public interface SysUserPermClient {
      * @param req 查询请求（userId）
      * @return Result 包装的权限 DTO
      */
-    @PostMapping("/getUserPerm")
+    @PostMapping(UserPermRpcPaths.GET_USER_PERM)
     Result<UserPermDTO> getUserPerm(@RequestBody GetUserPermReqDTO req);
 
     /**

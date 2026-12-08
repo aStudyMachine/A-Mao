@@ -1,10 +1,10 @@
 package cn.studymachine.system.rpc;
 
 import cn.studymachine.common.web.Result;
-import cn.studymachine.common.web.exception.BizException;
 import cn.studymachine.user.api.UserPermFacade;
-import cn.studymachine.user.api.dto.GetUserPermReqDTO;
 import cn.studymachine.user.api.dto.UserPermDTO;
+import cn.studymachine.user.api.rpc.GetUserPermReqDTO;
+import cn.studymachine.user.rpc.client.UserPermClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 import java.util.Collections;
 
 /**
- * {@link UserPermFacade} 的 Feign 远程适配器（放 boot 装配层，不进业务包）。
+ * 将用户域提供的 {@link UserPermClient} 装配为系统侧的 {@link UserPermFacade}。
  *
  * <p>HTTP 契约：{@code POST /api/rpc/user/getUserPerm} → {@code Result<UserPermDTO>}。
  * 远程失败或 Result 非 0 时返回空权限（不抛错），由调用方鉴权拒绝。</p>
@@ -23,7 +23,7 @@ import java.util.Collections;
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 public class FeignUserPermFacade implements UserPermFacade {
 
-    private final SysUserPermClient sysUserPermClient;
+    private final UserPermClient userPermClient;
 
     @Override
     public UserPermDTO getUserPerm(Long userId) {
@@ -33,7 +33,7 @@ public class FeignUserPermFacade implements UserPermFacade {
         try {
             GetUserPermReqDTO req = new GetUserPermReqDTO();
             req.setUserId(userId);
-            Result<UserPermDTO> result = sysUserPermClient.getUserPerm(req);
+            Result<UserPermDTO> result = userPermClient.getUserPerm(req);
             if (result == null || result.getCode() == null || result.getCode() != 0 || result.getData() == null) {
                 log.warn("用户权限RPC未命中: userId={} code={}", userId, result == null ? null : result.getCode());
                 return empty(userId);

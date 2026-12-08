@@ -1,6 +1,7 @@
 package cn.studymachine.system;
 
 import cn.studymachine.system.mapper.SysDictValueMapper;
+import cn.studymachine.user.rpc.client.UserPermClient;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -14,7 +15,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
  */
 @SpringBootApplication
 @MapperScan(basePackageClasses = SysDictValueMapper.class)
-@EnableFeignClients(basePackages = "cn.studymachine")
+@EnableFeignClients(clients = UserPermClient.class)
 public class SystemServiceApplication {
 
     public static void main(String[] args) {
