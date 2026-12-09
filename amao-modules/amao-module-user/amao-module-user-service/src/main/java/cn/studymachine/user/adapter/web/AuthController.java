@@ -1,37 +1,57 @@
 package cn.studymachine.user.adapter.web;
 
 import cn.studymachine.common.web.Result;
+import cn.studymachine.user.adapter.web.dto.LoginReqDTO;
+import cn.studymachine.user.adapter.web.dto.LoginRespDTO;
+import cn.studymachine.user.adapter.web.dto.UserInfoDTO;
 import cn.studymachine.user.application.AuthFailure;
 import cn.studymachine.user.application.AuthService;
-import cn.studymachine.user.web.api.AuthWebApi;
-import cn.studymachine.user.web.api.dto.LoginReqDTO;
-import cn.studymachine.user.web.api.dto.LoginRespDTO;
-import cn.studymachine.user.web.api.dto.UserInfoDTO;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /** 面向前端的登录、登出与当前用户查询接口。 */
 @RestController
+@RequestMapping("/auth")
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
-public class AuthController implements AuthWebApi {
+public class AuthController {
 
     private final AuthService authService;
     private final AuthWebConverter authWebConverter;
 
-    @Override
-    public Result<LoginRespDTO> login(LoginReqDTO req) {
+    /**
+     * 使用用户名和密码登录。
+     *
+     * @param req 登录请求
+     * @return 登录令牌，凭据错误或账号禁用时返回业务失败
+     */
+    @PostMapping("/login")
+    public Result<LoginRespDTO> login(@Valid @RequestBody LoginReqDTO req) {
         return Result.ok(authWebConverter.toLoginResponse(authService.login(req.getUsername(), req.getPassword())));
     }
 
-    @Override
+    /**
+     * 注销当前登录会话。
+     *
+     * @return 操作结果
+     */
+    @PostMapping("/logout")
     public Result<Void> logout() {
         authService.logout();
         return Result.ok();
     }
 
-    @Override
+    /**
+     * 查询当前登录用户。
+     *
+     * @return 当前用户摘要
+     */
+    @PostMapping("/getUserInfo")
     public Result<UserInfoDTO> getUserInfo() {
         return Result.ok(authWebConverter.toUserInfo(authService.getCurrentUser()));
     }

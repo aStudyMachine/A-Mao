@@ -1,4 +1,4 @@
-package cn.studymachine.system.web.api.dto;
+package cn.studymachine.system.adapter.web.dto;
 
 import lombok.Value;
 

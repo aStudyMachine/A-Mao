@@ -12,7 +12,6 @@
     <artifactId>amao-module-user</artifactId>
     <packaging>pom</packaging>
     <modules>
-        <module>amao-module-user-web-api</module>
         <module>amao-module-user-rpc-api</module>
         <module>amao-module-user-service</module>
     </modules>

@@ -19,11 +19,6 @@
     <dependencies>
         <dependency>
             <groupId>cn.studymachine</groupId>
-            <artifactId>amao-module-user-web-api</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>cn.studymachine</groupId>
             <artifactId>amao-module-user-rpc-api</artifactId>
         </dependency>
 

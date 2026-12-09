@@ -13,8 +13,6 @@
     <artifactId>amao-module-system</artifactId>
     <packaging>pom</packaging>
     <modules>
-        <module>amao-module-system-api</module>
-        <module>amao-module-system-web-api</module>
         <module>amao-module-system-service</module>
     </modules>
 
