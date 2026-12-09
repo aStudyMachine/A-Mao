@@ -1,4 +1,4 @@
-package cn.studymachine.system.rpc;
+package cn.studymachine.system.infrastructure.rpc;
 
 import cn.studymachine.common.web.Result;
 import cn.studymachine.user.api.UserPermFacade;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 import java.util.Collections;
 
 /**
- * 将用户域提供的 {@link UserPermClient} 装配为系统侧的 {@link UserPermFacade}。
+ * 通过用户域提供的 {@link UserPermClient} 实现系统侧的 {@link UserPermFacade}。
  *
  * <p>HTTP 契约：{@code POST /api/rpc/user/getUserPerm} → {@code Result<UserPermDTO>}。
  * 远程失败或 Result 非 0 时返回空权限（不抛错），由调用方鉴权拒绝。</p>

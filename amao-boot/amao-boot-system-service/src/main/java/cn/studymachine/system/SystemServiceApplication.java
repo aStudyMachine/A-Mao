@@ -8,7 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 
 /**
- * 系统服务启动入口，只扫描系统域的数据访问接口。
+ * 系统服务启动入口，扫描系统域 Mapper 并注册所需的 Feign 客户端。
  *
  * @author wukun
  * @since 2024/3/5
