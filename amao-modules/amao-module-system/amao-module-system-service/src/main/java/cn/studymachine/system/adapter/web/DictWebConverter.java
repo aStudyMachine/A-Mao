@@ -1,7 +1,7 @@
 package cn.studymachine.system.adapter.web;
 
-import cn.studymachine.system.adapter.web.dto.DictValueResponse;
 import cn.studymachine.system.api.dto.DictValueDTO;
+import cn.studymachine.system.web.api.dto.DictValueResponse;
 import org.mapstruct.Mapper;
 
 import java.util.List;

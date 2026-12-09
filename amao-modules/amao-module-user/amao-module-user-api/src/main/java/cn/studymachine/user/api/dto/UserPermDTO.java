@@ -6,9 +6,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 用户权限聚合传输对象。
- *
- * <p>仅承载跨模块/跨进程契约字段，禁止携带 MyBatis 注解或持久化细节。</p>
+ * 用户权限 Java 门面的查询结果。
  */
 @Data
 public class UserPermDTO implements Serializable {

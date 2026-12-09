@@ -2,9 +2,9 @@ package cn.studymachine.user.adapter.rpc;
 
 import cn.studymachine.common.web.Result;
 import cn.studymachine.user.api.UserPermFacade;
-import cn.studymachine.user.api.dto.UserPermDTO;
-import cn.studymachine.user.api.rpc.GetUserPermReqDTO;
-import cn.studymachine.user.api.rpc.UserPermRpcPaths;
+import cn.studymachine.user.rpc.api.GetUserPermReqDTO;
+import cn.studymachine.user.rpc.api.GetUserPermRespDTO;
+import cn.studymachine.user.rpc.api.UserPermRpcPaths;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,12 +25,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class SysUserRpcController {
 
     private final UserPermFacade userPermFacade;
+    private final UserPermRpcConverter userPermRpcConverter;
 
     /**
      * 按 userId 查询角色/权限标识。
      */
     @PostMapping(UserPermRpcPaths.GET_USER_PERM)
-    public Result<UserPermDTO> getUserPerm(@Valid @RequestBody GetUserPermReqDTO req) {
-        return Result.ok(userPermFacade.getUserPerm(req.getUserId()));
+    public Result<GetUserPermRespDTO> getUserPerm(@Valid @RequestBody GetUserPermReqDTO req) {
+        return Result.ok(userPermRpcConverter.toResponse(userPermFacade.getUserPerm(req.getUserId())));
     }
 }

@@ -28,6 +28,11 @@
 
         <dependency>
             <groupId>cn.studymachine</groupId>
+            <artifactId>amao-module-system-web-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.studymachine</groupId>
             <artifactId>amao-common-datasource</artifactId>
         </dependency>
 
@@ -49,6 +54,11 @@
         <dependency>
             <groupId>cn.studymachine</groupId>
             <artifactId>amao-module-user-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.studymachine</groupId>
+            <artifactId>amao-module-user-rpc-api</artifactId>
         </dependency>
 
         <dependency>

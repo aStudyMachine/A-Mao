@@ -1,4 +1,4 @@
-package cn.studymachine.user.api.rpc;
+package cn.studymachine.user.rpc.api;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

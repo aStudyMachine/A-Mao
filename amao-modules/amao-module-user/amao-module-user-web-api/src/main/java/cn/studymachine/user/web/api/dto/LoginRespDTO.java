@@ -1,4 +1,4 @@
-package cn.studymachine.user.adapter.web.dto;
+package cn.studymachine.user.web.api.dto;
 
 import lombok.Data;
 import lombok.ToString;

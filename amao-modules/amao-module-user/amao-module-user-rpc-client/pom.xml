@@ -14,7 +14,7 @@
     <dependencies>
         <dependency>
             <groupId>cn.studymachine</groupId>
-            <artifactId>amao-module-user-api</artifactId>
+            <artifactId>amao-module-user-rpc-api</artifactId>
         </dependency>
         <dependency>
             <groupId>cn.studymachine</groupId>

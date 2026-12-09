@@ -1,9 +1,9 @@
 package cn.studymachine.user.rpc.client;
 
 import cn.studymachine.common.web.Result;
-import cn.studymachine.user.api.dto.UserPermDTO;
-import cn.studymachine.user.api.rpc.GetUserPermReqDTO;
-import cn.studymachine.user.api.rpc.UserPermRpcPaths;
+import cn.studymachine.user.rpc.api.GetUserPermReqDTO;
+import cn.studymachine.user.rpc.api.GetUserPermRespDTO;
+import cn.studymachine.user.rpc.api.UserPermRpcPaths;
 import feign.RequestInterceptor;
 import org.slf4j.MDC;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -32,7 +32,7 @@ public interface UserPermClient {
      * @return Result 包装的权限 DTO
      */
     @PostMapping(UserPermRpcPaths.GET_USER_PERM)
-    Result<UserPermDTO> getUserPerm(@RequestBody GetUserPermReqDTO req);
+    Result<GetUserPermRespDTO> getUserPerm(@RequestBody GetUserPermReqDTO req);
 
     /**
      * 仅应用于权限 RPC 的 Feign 配置，沿用当前请求的 traceId 作为下游请求头。

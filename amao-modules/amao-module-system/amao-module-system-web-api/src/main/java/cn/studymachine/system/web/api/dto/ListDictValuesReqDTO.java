@@ -1,4 +1,4 @@
-package cn.studymachine.system.adapter.web.dto;
+package cn.studymachine.system.web.api.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
