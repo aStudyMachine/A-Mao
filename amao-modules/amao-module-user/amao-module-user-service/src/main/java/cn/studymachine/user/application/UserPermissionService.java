@@ -1,7 +1,6 @@
 package cn.studymachine.user.application;
 
-import cn.studymachine.user.api.UserPermFacade;
-import cn.studymachine.user.api.dto.UserPermDTO;
+import cn.studymachine.user.application.model.UserPermissions;
 import cn.studymachine.user.domain.UserPermissionRepository;
 import cn.studymachine.user.domain.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -13,21 +12,17 @@ import java.util.List;
 /** 查询用户的有效授权，供内部 RPC 和本机鉴权使用。 */
 @Service
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
-public class UserPermFacadeImpl implements UserPermFacade {
+public class UserPermissionService {
 
     private final UserRepository userRepository;
     private final UserPermissionRepository permissionRepository;
 
-    @Override
-    public UserPermDTO getUserPerm(Long userId) {
+    /** 按用户主键查询授权，主键为空或账号不存在时返回 null。 */
+    public UserPermissions getUserPerm(Long userId) {
         if (userId == null || userRepository.findById(userId) == null) {
             return null;
         }
-        UserPermDTO dto = new UserPermDTO();
-        dto.setUserId(userId);
-        dto.setRoles(listRoleNames(userId));
-        dto.setPermissions(listPermissions(userId));
-        return dto;
+        return new UserPermissions(userId, listRoleNames(userId), listPermissions(userId));
     }
 
     /** 读取角色标识，供本机鉴权按需使用。 */

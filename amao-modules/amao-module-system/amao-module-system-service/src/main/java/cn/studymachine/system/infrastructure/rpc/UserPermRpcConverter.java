@@ -1,12 +1,12 @@
 package cn.studymachine.system.infrastructure.rpc;
 
-import cn.studymachine.user.api.dto.UserPermDTO;
+import cn.studymachine.system.application.model.UserPermissions;
 import cn.studymachine.user.rpc.api.GetUserPermRespDTO;
 import org.mapstruct.Mapper;
 
-/** 将远程权限响应转换为调用方使用的 Java 门面结果。 */
+/** 将用户域的 RPC 响应转换为系统域的授权查询结果。 */
 @Mapper(componentModel = "spring")
 public interface UserPermRpcConverter {
 
-    UserPermDTO toFacadeResult(GetUserPermRespDTO response);
+    UserPermissions toUserPermissions(GetUserPermRespDTO response);
 }

@@ -13,8 +13,28 @@
 
     <dependencies>
         <dependency>
+            <groupId>cn.studymachine</groupId>
+            <artifactId>amao-common-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.studymachine</groupId>
+            <artifactId>amao-common-web</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>jakarta.validation</groupId>
             <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+        <!-- 消费方通过启动模块显式引入 OpenFeign，提供方只需使用 RPC 契约。 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-openfeign-core</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>io.github.openfeign</groupId>
+            <artifactId>feign-core</artifactId>
+            <optional>true</optional>
         </dependency>
     </dependencies>
 </project>

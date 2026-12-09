@@ -15,7 +15,7 @@ import static cn.studymachine.common.core.constant.GlobalConst.BASE_API_PREFIX;
 import static cn.studymachine.common.core.constant.GlobalConst.TRACE_ID_KEY;
 
 /**
- * 用户域提供的权限查询客户端。调用方启用该客户端后，Feign 按服务名发现 user-service。
+ * 用户域 RPC 契约提供的权限查询客户端。调用方在启动模块启用后，Feign 按服务名发现 user-service。
  *
  * <p>路由与提供方共用 {@link UserPermRpcPaths}，请求体和响应沿用该服务的 DTO。</p>
  */

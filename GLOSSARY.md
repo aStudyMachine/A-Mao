@@ -6,13 +6,12 @@
 |------|------------|
 | 共享层 | Maven 聚合模块 `amao-common`，包含基础类型和为各服务提供共用能力的 starter。 |
 | starter | 通过 `AutoConfiguration.imports` 接入 Spring Boot 自动配置的模块。`amao-common-core` 是共享基础模块。 |
-| `*-api` | 后端 Java 门面契约模块，定义业务能力及其输入输出类型。 |
 | `*-web-api` | 自家前端 HTTP 契约模块，定义路由、请求响应模型和参数校验声明。 |
-| `*-rpc-api` | 同系统服务间 RPC 契约模块，定义调用双方共用的路径与请求响应模型。 |
+| `*-rpc-api` | 同系统服务间 RPC 契约模块，定义双方共用的路径、请求响应模型和调用方可启用的 Feign 客户端。 |
 | `*-service` | 业务实现模块，承载各类入口、业务用例、领域和基础设施。 |
-| `*-rpc-client` | 由服务提供方维护、供其他服务引入的 RPC 客户端模块。 |
 | 领域模型 | 表达业务所需的状态和规则，如账号是否允许登录。 |
 | 仓储端口 | 应用用例访问业务数据的接口，以业务语义定义查询或保存操作。 |
+| 字典查询门面 | 系统域对外定义的 Java 字典值查询接口，位于 `amao-module-system-api`。 |
 | `BaseModel` | 统一 Model 的主键和审计字段：`id`、`create_time`、`update_time`、`create_by`、`creator_name`、`update_by`、`updater_name`、`trace_id`。 |
 | `Result<T>` | `amao-common-web` 的统一响应对象，包含 `code`、`data`、`message`。 |
 | 权限标识 | 授权使用的字符串，例如 `sys:dict:list`。角色标识使用当前项目的角色名。 |

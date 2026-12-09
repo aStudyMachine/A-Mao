@@ -1,17 +1,12 @@
-package cn.studymachine.user.api.dto;
+package cn.studymachine.user.application.model;
 
-import lombok.Data;
+import lombok.Value;
 
-import java.io.Serializable;
 import java.util.List;
 
-/**
- * 用户权限 Java 门面的查询结果。
- */
-@Data
-public class UserPermDTO implements Serializable {
-
-    private static final long serialVersionUID = 1L;
+/** 用户域应用层查询到的有效授权。 */
+@Value
+public class UserPermissions {
 
     /** 用户主键（t_sys_user.id） */
     private Long userId;

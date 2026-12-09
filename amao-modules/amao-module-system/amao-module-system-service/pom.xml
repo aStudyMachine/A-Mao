@@ -53,17 +53,7 @@
 
         <dependency>
             <groupId>cn.studymachine</groupId>
-            <artifactId>amao-module-user-api</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>cn.studymachine</groupId>
             <artifactId>amao-module-user-rpc-api</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>cn.studymachine</groupId>
-            <artifactId>amao-module-user-rpc-client</artifactId>
         </dependency>
 
         <dependency>

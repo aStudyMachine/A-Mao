@@ -1,7 +1,7 @@
 package cn.studymachine.user.adapter.rpc;
 
 import cn.studymachine.common.web.Result;
-import cn.studymachine.user.api.UserPermFacade;
+import cn.studymachine.user.application.UserPermissionService;
 import cn.studymachine.user.rpc.api.GetUserPermReqDTO;
 import cn.studymachine.user.rpc.api.GetUserPermRespDTO;
 import cn.studymachine.user.rpc.api.UserPermRpcPaths;
@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 public class SysUserRpcController {
 
-    private final UserPermFacade userPermFacade;
+    private final UserPermissionService userPermissionService;
     private final UserPermRpcConverter userPermRpcConverter;
 
     /**
@@ -32,6 +32,6 @@ public class SysUserRpcController {
      */
     @PostMapping(UserPermRpcPaths.GET_USER_PERM)
     public Result<GetUserPermRespDTO> getUserPerm(@Valid @RequestBody GetUserPermReqDTO req) {
-        return Result.ok(userPermRpcConverter.toResponse(userPermFacade.getUserPerm(req.getUserId())));
+        return Result.ok(userPermRpcConverter.toResponse(userPermissionService.getUserPerm(req.getUserId())));
     }
 }

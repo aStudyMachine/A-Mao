@@ -1,26 +1,25 @@
 package cn.studymachine.user.application;
 
-import cn.studymachine.user.api.UserQueryFacade;
-import cn.studymachine.user.api.dto.UserDTO;
 import cn.studymachine.user.application.converter.UserConverter;
+import cn.studymachine.user.application.model.UserSummary;
 import cn.studymachine.user.domain.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-/** 按主键查询用户的跨域门面实现。 */
+/** 在用户域内按主键查询账号摘要。 */
 @Service
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
-public class UserQueryFacadeImpl implements UserQueryFacade {
+public class UserQueryService {
 
     private final UserRepository userRepository;
     private final UserConverter userConverter;
 
-    @Override
-    public UserDTO getById(Long id) {
+    /** 返回账号摘要，主键为空或账号不存在时返回 null。 */
+    public UserSummary getById(Long id) {
         if (id == null) {
             return null;
         }
-        return userConverter.toDTO(userRepository.findById(id));
+        return userConverter.toSummary(userRepository.findById(id));
     }
 }
