@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping(UserPermRpcPaths.BASE_PATH)
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
-public class SysUserRpcController {
+public class UserPermissionRpcController {
 
     private final UserPermissionService userPermissionService;
     private final UserPermRpcConverter userPermRpcConverter;

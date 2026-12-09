@@ -22,8 +22,8 @@ import static cn.studymachine.common.core.constant.GlobalConst.TRACE_ID_KEY;
 @FeignClient(
         name = "user-service",
         path = BASE_API_PREFIX + UserPermRpcPaths.BASE_PATH,
-        configuration = UserPermClient.TraceConfiguration.class)
-public interface UserPermClient {
+        configuration = UserPermissionFeignClient.TraceConfiguration.class)
+public interface UserPermissionFeignClient {
 
     /**
      * 按 userId 查询角色/权限标识。
