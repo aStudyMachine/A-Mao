@@ -8,6 +8,8 @@
 | starter | 通过 `AutoConfiguration.imports` 接入 Spring Boot 自动配置的模块。`amao-common-core` 是共享基础模块。 |
 | `*-api` / `*-service` | 同一业务域中的共享契约模块与实现模块。前者定义业务门面和共享契约，后者实现服务入口、业务与数据访问。 |
 | `*-rpc-client` | 由服务提供方维护、供其他服务引入的 RPC 客户端模块。 |
+| 领域模型 | 表达业务所需的状态和规则，如账号是否允许登录。 |
+| 仓储端口 | 应用用例访问业务数据的接口，以业务语义定义查询或保存操作。 |
 | `BaseModel` | 统一 Model 的主键和审计字段：`id`、`create_time`、`update_time`、`create_by`、`creator_name`、`update_by`、`updater_name`、`trace_id`。 |
 | `Result<T>` | `amao-common-web` 的统一响应对象，包含 `code`、`data`、`message`。 |
 | 权限标识 | 授权使用的字符串，例如 `sys:dict:list`。角色标识使用当前项目的角色名。 |

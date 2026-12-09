@@ -1,6 +1,6 @@
 package cn.studymachine.system;
 
-import cn.studymachine.system.mapper.SysDictValueMapper;
+import cn.studymachine.system.infrastructure.persistence.mapper.SysDictValueMapper;
 import cn.studymachine.user.rpc.client.UserPermClient;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;

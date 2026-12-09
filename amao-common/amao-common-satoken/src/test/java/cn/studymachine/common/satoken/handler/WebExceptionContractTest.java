@@ -6,6 +6,7 @@ import cn.studymachine.common.web.Result;
 import cn.studymachine.common.web.ResultCode;
 import cn.studymachine.common.web.config.GlobalExceptionHandler;
 import cn.studymachine.common.web.exception.BizException;
+import lombok.Data;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -81,6 +82,8 @@ class WebExceptionContractTest {
         }
     }
 
-    record Payload(String value) {
+    @Data
+    static class Payload {
+        private String value;
     }
 }
