@@ -1,6 +1,8 @@
 # ADR-0012：引入 Spring Cloud Gateway 作为统一入口
 
 > 状态：已接受 | 日期：2026-12-11 | 决策人：项目作者
+>
+> 注：第 3 条中「下游路径保持 `/api/auth/**`、`/api/dict/**` 不变」已由 [ADR-0014](0014-网关baseURL与双api前缀修正.md) 修正为去掉下游统一 `/api` 前缀；网关路由与 `StripPrefix=2` 不变。
 
 ## 背景
 
