@@ -1,0 +1,4 @@
+/* 跳过 preflight，避免冲掉 Element Plus 的基础样式 */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
