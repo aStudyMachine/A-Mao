@@ -3,6 +3,7 @@ package cn.studymachine.user.adapter.web.dto;
 import lombok.Data;
 import lombok.ToString;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -11,6 +12,7 @@ import java.io.Serializable;
 @Data
 public class LoginRespDTO implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /** 令牌名称（配置 token-name，如 Authorization） */

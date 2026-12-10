@@ -2,6 +2,7 @@ package cn.studymachine.user.adapter.web.dto;
 
 import lombok.Data;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -12,6 +13,7 @@ import java.io.Serializable;
 @Data
 public class UserInfoDTO implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /** 用户主键 */

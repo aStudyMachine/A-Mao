@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.ToString;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -14,6 +15,7 @@ import java.io.Serializable;
 @Data
 public class LoginReqDTO implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /** 登录用户名（t_sys_user.username） */

@@ -3,6 +3,8 @@ package cn.studymachine.common.web.exception;
 import cn.studymachine.common.web.ResultCode;
 import lombok.Getter;
 
+import java.io.Serial;
+
 /**
  * 业务异常。
  *
@@ -13,6 +15,7 @@ import lombok.Getter;
 @Getter
 public class BizException extends RuntimeException {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /** 业务码，默认 {@link ResultCode#FAILURE} */

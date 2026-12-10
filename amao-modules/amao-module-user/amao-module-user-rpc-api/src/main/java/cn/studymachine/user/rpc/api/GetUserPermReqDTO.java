@@ -3,6 +3,7 @@ package cn.studymachine.user.rpc.api;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -13,6 +14,7 @@ import java.io.Serializable;
 @Data
 public class GetUserPermReqDTO implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /** 用户主键（t_sys_user.id），不得为空 */
