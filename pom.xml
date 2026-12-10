@@ -42,6 +42,9 @@
         <!--sa-token-->
         <sa-token.version>1.46.0</sa-token.version>
 
+        <!--springdoc: 3.0.x 对应 Spring Boot 4.0.x（3.0.3 构建于 4.0.5），3.1+ 面向 Boot 4.1 -->
+        <springdoc.version>3.0.3</springdoc.version>
+
     </properties>
 
     <modules>
@@ -162,6 +165,13 @@
                <groupId>cn.dev33</groupId>
                <artifactId>sa-token-redisson-spring-boot-starter</artifactId>
                <version>${sa-token.version}</version>
+           </dependency>
+
+           <!-- OpenAPI 文档：只生成 /v3/api-docs，不带 Swagger UI；前端用 openapi-typescript 生成类型 -->
+           <dependency>
+               <groupId>org.springdoc</groupId>
+               <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+               <version>${springdoc.version}</version>
            </dependency>
            <dependency>
                <groupId>cn.studymachine</groupId>
