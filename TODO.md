@@ -5,8 +5,7 @@
 ## 近期待办
 
 - [ ] **端到端闭环机械化**（`docs/开发环境搭建.md` §4）——现状：按环境搭建文档验证双服务闭环。下一步：给 `run-service.ps1` 加 `-Verify`（启动后轮询 9100/9101/8180 → 经网关登录 → 带 token 查字典），需先定"三进程就绪判定"与"调试窗口异步启动"的配合方案。
-- [ ] **建立 Vue 3 + Vite 前端工程**（本仓 `amao-web/`，选型见 [ADR-0013](docs/adr/0013-前端工程形态与UI选型.md)）——现状：选型已定，工程未创建。下一步：作者放行后按 ADR-0013 建骨架（Element Plus + Tailwind + Pinia，corepack 固定 pnpm、Node 24 LTS），开发期 Vite proxy 将 `/api` 指向网关 8180，登记调试与构建命令；接口类型生成依赖后端 springdoc（见下一条）。
-- [ ] **前端两项后端前置改动**（公开路径去双 `/api` 见 [ADR-0014](docs/adr/0014-网关baseURL与双api前缀修正.md)；springdoc 接入）——现状：ADR-0014 已接受（去掉下游统一 `/api` 前缀，网关路由不变），代码未改；后端尚无 OpenAPI 文档。下一步：作者放行后按 ADR-0014 边界清单同批改动，并跑 `docs/开发环境搭建.md` §4 端到端验证（含「未登录访问业务接口必须被拒」）；springdoc 接入后用 `openapi-typescript` 生成前端类型。
+- [ ] **启用前端 Git 钩子**——现状：`amao-web/.husky/` 的 pre-commit（lint-staged）与 commit-msg（commitlint）已就位，但未写 `core.hooksPath`，作者授权前保持手动执行 `lint:check`。下一步：授权后执行一次 `corepack pnpm run hooks:install`，再提交一笔改动验证两个钩子确实触发。
 - [ ] RBAC 管理端 CRUD / 菜单树——登录鉴权最小闭环已落地，管理端后续迭代。
 - [ ] `/api/rpc/**` 内部签名——本期放行（ADR-0001），后续收紧。
 
@@ -19,6 +18,7 @@
 
 ## 遗留观察（延续观察，不影响正常流程）
 
+- [ ] 前端接口类型为手工生成——后端契约变更后需登录取 token 再执行 `TOKEN=<tokenValue> corepack pnpm gen:api <user|system>`（见 `docs/开发环境搭建.md` §3.5），未纳入 CI；契约漂移只能靠人工重新生成兜底。
 - [ ] Spring Cloud Alibaba 2025.1.0.0 与 Spring Boot 4.0.8 的兼容性观察。当前 Feign 按服务名经 Nacos 发现，注册或发现异常时核对依赖版本组合。
 - [ ] MetaObjectHandler 审计字段自动填充（create_by/creator_name/update_by/updater_name）仍注释未实现——写库路径需手工填或后续补齐；种子 SQL 已手工填。
 - [ ] Linux 调试入口对等——Linux 按 `docs/开发环境搭建.md` §3.4 使用 Maven 两段式启动，Windows 通过 `run-service.ps1` 调试。

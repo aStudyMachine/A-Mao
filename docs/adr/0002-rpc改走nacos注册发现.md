@@ -20,8 +20,8 @@
 
 ## 边界（锁死）
 
-- 此次切换保留 RPC 契约路径 `POST /api/rpc/user/getUserPerm`。
-- `/api/rpc/**` 本期仍无登录鉴权/无签名（ADR-0001 不变）。
+- 此次切换保留 RPC 契约路径 `POST /rpc/user/getUserPerm`。
+- `/rpc/**` 本期仍无登录鉴权/无签名（ADR-0001 不变）。
 - Nacos 地址统一 `spring.cloud.nacos.server-addr`（当前 `127.0.0.1:18848`），禁止在业务代码硬编码 IP/端口。
 
 ## 回退

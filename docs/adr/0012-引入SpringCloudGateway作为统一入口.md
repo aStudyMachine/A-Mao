@@ -8,7 +8,7 @@
 
 - Vue 3 + Vite 前端即将开工（见 [TODO](../../TODO.md)），当前前端需分别直连 9100、9101 两个服务端口，部署后还要各自维护证书与域名。
 - CORS 已在 `amao-common-web` 的 `WebConfig` 统一配置（`allowedOrigins("*")`），traceId 在 `TraceLogWebInterceptor` 统一绑定，登录校验在 `amao-common-satoken` 统一装配。这些能力代码上已不重复，但**每次调整横切策略都要重新发布所有服务**，且每个服务各自暴露入口。
-- 多实例部署后，前端缺少一个稳定的南北向入口；`/api/rpc/**` 当前免鉴权（[ADR-0001](0001-rpc端点本期放行.md)），直接在服务端口上暴露。
+- 多实例部署后，前端缺少一个稳定的南北向入口；`/rpc/**` 当前免鉴权（[ADR-0001](0001-rpc端点本期放行.md)），直接在服务端口上暴露。
 - Spring Cloud 2025.1.0 管理的 Gateway 版本为 5.0.0，提供 `spring-cloud-starter-gateway-server-webmvc`（Servlet 栈），可与现有 MVC 技术栈保持一致。
 
 ## 决策
@@ -21,7 +21,7 @@
 4. 认证仍由各服务现有的 `SaTokenConfig` 完成，网关只透传请求头；v1 不做登录态前置校验，不做权限校验。
 5. 网关在入口统一处理 CORS；traceId 复用 `GlobalConst.TRACE_ID_KEY`，网关生成或透传，下游 `TraceLogWebInterceptor` 已兼容该头。
 6. 开放端口 8180（可用 `SERVER_PORT` 覆盖），本地进程形态接入 `run-service.ps1`；限流、灰度等入口策略 v1 不做。
-7. `/api/rpc/**` 不进入网关路由表，内部 RPC 继续按服务名直连。
+7. `/rpc/**` 不进入网关路由表，内部 RPC 继续按服务名直连。
 
 ## 理由
 
@@ -34,7 +34,7 @@
 ## 边界（锁死）
 
 - 网关只路由显式声明的服务前缀。未登记路径一律不转发，不得配置 `/**` 通配直通。
-- `/api/rpc/**` 不得出现在网关路由表内。
+- `/rpc/**` 不得出现在网关路由表内。
 - v1 网关不得引入 Sa-Token 做鉴权，不得承担权限判断。
 - 各服务保留现有登录校验与 `SaTokenProperties` 白名单，不得因存在网关而删除或放宽。
 - 不使用 WebFlux 或 reactive 版 Gateway starter。
