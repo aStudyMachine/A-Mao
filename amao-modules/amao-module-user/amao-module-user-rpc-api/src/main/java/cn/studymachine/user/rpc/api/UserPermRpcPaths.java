@@ -1,7 +1,7 @@
 package cn.studymachine.user.rpc.api;
 
 /**
- * 用户权限 RPC 的路由。服务端和客户端共用相对路径，完整地址还包含项目统一的 API 前缀。
+ * 用户权限 RPC 的路由。服务端和客户端共用相对路径，完整地址不含入口层前缀。
  */
 public final class UserPermRpcPaths {
 

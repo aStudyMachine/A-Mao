@@ -9,7 +9,7 @@ import java.io.Serializable;
 /**
  * 用户权限查询请求。
  *
- * <p>对应内部 RPC {@code POST /api/rpc/user/getUserPerm}；参数走请求体，不用路径变量。</p>
+ * <p>对应内部 RPC {@code POST /rpc/user/getUserPerm}；参数走请求体，不用路径变量。</p>
  */
 @Data
 public class GetUserPermReqDTO implements Serializable {

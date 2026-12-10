@@ -16,7 +16,7 @@ import java.util.Collections;
 /**
  * 通过用户域提供的 {@link UserPermissionFeignClient} 实现系统域的权限查询端口。
  *
- * <p>HTTP 契约：{@code POST /api/rpc/user/getUserPerm} → {@code Result<GetUserPermRespDTO>}。
+ * <p>HTTP 契约：{@code POST /rpc/user/getUserPerm} → {@code Result<GetUserPermRespDTO>}。
  * 远程失败或 Result 非 0 时返回空权限（不抛错），由调用方鉴权拒绝。</p>
  */
 @Slf4j

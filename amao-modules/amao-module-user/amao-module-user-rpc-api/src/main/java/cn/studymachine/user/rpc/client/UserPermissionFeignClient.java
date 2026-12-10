@@ -12,7 +12,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-import static cn.studymachine.common.core.constant.GlobalConst.BASE_API_PREFIX;
 import static cn.studymachine.common.core.constant.GlobalConst.TRACE_ID_KEY;
 
 /**
@@ -22,7 +21,7 @@ import static cn.studymachine.common.core.constant.GlobalConst.TRACE_ID_KEY;
  */
 @FeignClient(
         name = "user-service",
-        path = BASE_API_PREFIX + UserPermRpcPaths.BASE_PATH,
+        path = UserPermRpcPaths.BASE_PATH,
         configuration = UserPermissionFeignClient.TraceConfiguration.class)
 public interface UserPermissionFeignClient {
 

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 用户权限内部 RPC，供已接入用户域客户端的服务查询角色和权限。
  *
- * <p>路径挂在 /api/rpc/** 放行清单（ADR-0001）；本期无内部签名。
+ * <p>路径挂在 /rpc/** 放行清单（ADR-0001）；本期无内部签名。
  * 统一 POST + 动词开头 camelCase 路径，参数走请求体（配置与接口参考 §2）。</p>
  */
 @RestController

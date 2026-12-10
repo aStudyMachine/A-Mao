@@ -16,11 +16,11 @@ import java.util.List;
 public class SaTokenProperties {
 
     /**
-     * 登录校验排除路径（Ant 风格，相对完整请求路径，含 /api 前缀）。
+     * 登录校验排除路径（Ant 风格，相对完整请求路径，不含入口层 /api 前缀）。
      * <p>默认：登录接口 + 内部 RPC（RPC 本期无签名，见 ADR-0001）。</p>
      */
     private List<String> excludePaths = new ArrayList<>(List.of(
-            "/api/auth/login",
-            "/api/rpc/**"
+            "/auth/login",
+            "/rpc/**"
     ));
 }

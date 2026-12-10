@@ -9,7 +9,7 @@ import java.io.Serializable;
 /**
  * 字典值列表查询请求。
  *
- * <p>对应接口 {@code POST /api/dict/listDictValues}；参数走请求体，不用路径变量。</p>
+ * <p>对应接口 {@code POST /dict/listDictValues}；参数走请求体，不用路径变量。</p>
  */
 @Data
 public class ListDictValuesReqDTO implements Serializable {

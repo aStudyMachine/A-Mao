@@ -2,7 +2,6 @@ package cn.studymachine.common.satoken.config;
 
 import cn.dev33.satoken.interceptor.SaInterceptor;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.studymachine.common.core.constant.GlobalConst;
 import cn.studymachine.common.satoken.handler.SaTokenExceptionHandler;
 import cn.studymachine.common.satoken.properties.SaTokenProperties;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +27,7 @@ public class SaTokenConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         // 默认注解鉴权开启：@SaCheckPermission / @SaCheckRole 由业务标注
         registry.addInterceptor(new SaInterceptor(handle -> StpUtil.checkLogin()))
-                .addPathPatterns(GlobalConst.BASE_API_PREFIX + "/**")
+                .addPathPatterns("/**")
                 .excludePathPatterns(saTokenProperties.getExcludePaths());
     }
 }
