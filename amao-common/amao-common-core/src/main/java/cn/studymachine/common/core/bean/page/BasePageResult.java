@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 通用分页查询结果集
  *
- * @param <T> the type parameter
+ * @param <T> 分页记录类型
  * @author wukun
  * @since 2023 /12/27
  */
@@ -19,9 +19,6 @@ import java.util.List;
 @Accessors(chain = true)
 public class BasePageResult<T> implements Serializable {
 
-    /**
-     * The constant serialVersionUID.
-     */
     @Serial
     private static final long serialVersionUID = 1L;
 

@@ -10,7 +10,7 @@ import java.io.Serializable;
 /**
  * 通用分页查询对象
  *
- * @param <T> the type parameter
+ * @param <T> 查询参数类型
  * @author wukun
  * @since 2023 /12/27
  */
@@ -18,9 +18,6 @@ import java.io.Serializable;
 @Accessors(chain = true)
 public class BasePageQuery<T> implements Serializable {
 
-    /**
-     * The constant serialVersionUID.
-     */
     @Serial
     private static final long serialVersionUID = 1L;
 

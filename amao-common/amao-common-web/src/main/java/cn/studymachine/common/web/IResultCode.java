@@ -9,14 +9,14 @@ public interface IResultCode {
     /**
      * 消息
      *
-     * @return String
+     * @return 状态说明
      */
     String getMessage();
 
     /**
      * 状态码
      *
-     * @return int
+     * @return 状态码数值
      */
     int getCode();
 

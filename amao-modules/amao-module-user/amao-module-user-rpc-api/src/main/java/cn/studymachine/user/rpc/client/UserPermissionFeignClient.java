@@ -4,6 +4,7 @@ import cn.studymachine.common.web.Result;
 import cn.studymachine.user.rpc.api.GetUserPermReqDTO;
 import cn.studymachine.user.rpc.api.GetUserPermRespDTO;
 import cn.studymachine.user.rpc.api.UserPermRpcPaths;
+import feign.FeignException;
 import feign.RequestInterceptor;
 import org.slf4j.MDC;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -26,10 +27,12 @@ import static cn.studymachine.common.core.constant.GlobalConst.TRACE_ID_KEY;
 public interface UserPermissionFeignClient {
 
     /**
-     * 按 userId 查询角色/权限标识。
+     * 按用户主键查询角色和权限标识。
      *
-     * @param req 查询请求（userId）
-     * @return Result 包装的权限 DTO
+     * @param req 包含用户主键的查询请求，不得为 {@code null}
+     * @return 权限查询结果，用户不存在时返回成功且数据为 {@code null}
+     * @throws IllegalArgumentException 查询请求为 {@code null} 时
+     * @throws FeignException 服务端拒绝无效请求或返回其他 HTTP 错误时
      */
     @PostMapping(UserPermRpcPaths.GET_USER_PERM)
     Result<GetUserPermRespDTO> getUserPerm(@RequestBody GetUserPermReqDTO req);

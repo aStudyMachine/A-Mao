@@ -5,6 +5,8 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.studymachine.common.core.constant.GlobalConst;
 import cn.studymachine.common.satoken.handler.SaTokenExceptionHandler;
 import cn.studymachine.common.satoken.properties.SaTokenProperties;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Import;
@@ -17,13 +19,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @AutoConfiguration
 @EnableConfigurationProperties(SaTokenProperties.class)
 @Import(SaTokenExceptionHandler.class)
+@RequiredArgsConstructor(onConstructor = @__(@Autowired))
 public class SaTokenConfig implements WebMvcConfigurer {
 
     private final SaTokenProperties saTokenProperties;
-
-    public SaTokenConfig(SaTokenProperties saTokenProperties) {
-        this.saTokenProperties = saTokenProperties;
-    }
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {

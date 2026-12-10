@@ -28,7 +28,11 @@ public class UserPermissionRpcController {
     private final UserPermRpcConverter userPermRpcConverter;
 
     /**
-     * 按 userId 查询角色/权限标识。
+     * 按用户主键查询角色和权限标识。请求体缺失、无法解析或用户主键为空时，
+     * 返回 HTTP 400 和 {@code Result.code=400}。
+     *
+     * @param req 包含用户主键的查询请求
+     * @return 权限查询结果，用户不存在时返回成功且数据为 {@code null}
      */
     @PostMapping(UserPermRpcPaths.GET_USER_PERM)
     public Result<GetUserPermRespDTO> getUserPerm(@Valid @RequestBody GetUserPermReqDTO req) {

@@ -49,7 +49,8 @@ public class AuthController {
     /**
      * 查询当前登录用户。
      *
-     * @return 当前用户摘要
+     * @return 当前用户摘要，登录会话对应的用户不存在时返回 HTTP 200 和业务失败码 1，
+     *         消息为「用户不存在」
      */
     @PostMapping("/getUserInfo")
     public Result<UserInfoDTO> getUserInfo() {

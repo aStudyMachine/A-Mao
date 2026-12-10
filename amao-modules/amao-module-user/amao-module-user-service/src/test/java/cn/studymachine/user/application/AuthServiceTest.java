@@ -1,5 +1,7 @@
 package cn.studymachine.user.application;
 
+import cn.studymachine.user.application.converter.UserConverter;
+import cn.studymachine.user.application.model.CurrentUser;
 import cn.studymachine.user.application.port.PasswordVerifier;
 import cn.studymachine.user.application.port.UserSession;
 import cn.studymachine.user.application.port.UserSession.SessionToken;
@@ -7,8 +9,10 @@ import cn.studymachine.user.domain.UserAccount;
 import cn.studymachine.user.domain.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mapstruct.factory.Mappers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/** 在端口处隔离密码算法和会话框架，验证登录用例。 */
+/** 在端口处隔离密码算法和会话框架，验证登录与当前用户查询。 */
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
 
@@ -26,6 +30,8 @@ class AuthServiceTest {
     private PasswordVerifier passwordVerifier;
     @Mock
     private UserSession userSession;
+    @Spy
+    private UserConverter userConverter = Mappers.getMapper(UserConverter.class);
     @InjectMocks
     private AuthService authService;
 
@@ -67,6 +73,23 @@ class AuthServiceTest {
         SessionToken token = authService.login("admin", "123456");
 
         assertEquals(new SessionToken("Authorization", "tok-1"), token);
+    }
+
+    @Test
+    void getCurrentUser_mapsAccountToSummary() {
+        when(userSession.currentUserId()).thenReturn(1L);
+        when(userRepository.findById(1L)).thenReturn(account(1));
+
+        assertEquals(new CurrentUser(1L, "admin", "超管"), authService.getCurrentUser());
+    }
+
+    @Test
+    void getCurrentUser_userNotFound() {
+        when(userSession.currentUserId()).thenReturn(1L);
+
+        AuthFailure failure = assertThrows(AuthFailure.class, authService::getCurrentUser);
+
+        assertEquals("用户不存在", failure.getMessage());
     }
 
     private UserAccount account(Integer status) {

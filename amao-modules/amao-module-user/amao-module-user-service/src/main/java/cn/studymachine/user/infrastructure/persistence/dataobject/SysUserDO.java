@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.io.Serial;
@@ -31,8 +32,9 @@ public class SysUserDO extends BaseDO implements Serializable {
     private String username;
 
     /**
-     * 密码
+     * 密码散列
      */
+    @ToString.Exclude
     private String password;
 
     /**

@@ -7,9 +7,9 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 请求 result 对象.
+ * 统一接口响应。
  *
- * @param <T> the type parameter
+ * @param <T> 响应数据类型
  * @author wukun
  * @since 2023 /12/21
  */
