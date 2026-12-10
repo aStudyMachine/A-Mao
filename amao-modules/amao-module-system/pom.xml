@@ -14,6 +14,7 @@
     <packaging>pom</packaging>
     <modules>
         <module>amao-module-system-service</module>
+        <module>amao-module-system-boot</module>
     </modules>
 
     <properties>

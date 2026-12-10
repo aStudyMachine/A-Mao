@@ -16,7 +16,7 @@
 #
 # 启动模块：由 -Module 显式指定（仓库内相对路径），脚本不绑定任何具
 #       体模块——新增/删除启动模块无需改脚本；未指定或模块不存在即报
-#       错并列出 amao-boot 下的可用模块。
+#       错并列出各域 *-boot 启动子模块。
 #
 # 单元形态：当前仅 backend（Java 后端，Maven 多模块单仓）。前端
 #       Vue 3 工程建立后，在 $Units 数组追加 frontend 单元即可
@@ -45,10 +45,10 @@
 #      「中间件不可达」这一个结论上，并直接给出修复命令。
 #
 # 用法：
-#   .\run-service.ps1 -Module amao-boot/amao-boot-user-service                # 环境检查 + 启动该模块
-#   .\run-service.ps1 -Module amao-boot/amao-boot-user-service -Check         # 仅做环境检查，不启动
-#   .\run-service.ps1 -Module amao-boot/amao-boot-user-service -Unit backend  # 只启动指定单元（可多个：-Unit a,b）
-#   .\run-service.ps1 -Module amao-boot/amao-boot-user-service -SkipMiddlewareCheck  # 跳中间件可达性校验
+#   .\run-service.ps1 -Module amao-modules/amao-module-user/amao-module-user-boot                # 环境检查 + 启动该模块
+#   .\run-service.ps1 -Module amao-modules/amao-module-user/amao-module-user-boot -Check         # 仅做环境检查，不启动
+#   .\run-service.ps1 -Module amao-modules/amao-module-user/amao-module-user-boot -Unit backend  # 只启动指定单元（可多个：-Unit a,b）
+#   .\run-service.ps1 -Module amao-modules/amao-module-user/amao-module-user-boot -SkipMiddlewareCheck  # 跳中间件可达性校验
 #
 #   -Module 必填：不传即报错并列出可用模块（本脚本不做任何模块的默认假设）。
 # =====================================================================
@@ -78,13 +78,17 @@ if ($script:LocalEnv.JdkHome -ne '') {
 
 # ---- 模块解析（-Module 必填；脚本不绑定任何具体启动模块）----
 function Get-AvailableModules {
-    # 探测 amao-boot 下含 pom.xml 的子目录，仅用于报错时列出候选。
-    $bootDir = Join-Path $Root "amao-boot"
+    # 探测 amao-modules/<域> 下含 pom.xml 的 *-boot 子目录，仅用于报错时列出候选。
+    $modulesDir = Join-Path $Root "amao-modules"
     $mods = @()
-    if (Test-Path $bootDir) {
-        $mods = Get-ChildItem $bootDir -Directory |
-            Where-Object { Test-Path (Join-Path $_.FullName "pom.xml") } |
-            ForEach-Object { "amao-boot/$($_.Name)" }
+    if (Test-Path $modulesDir) {
+        $mods = Get-ChildItem $modulesDir -Directory |
+            ForEach-Object {
+                $domainDir = $_
+                Get-ChildItem $domainDir.FullName -Directory -Filter "*-boot" |
+                    Where-Object { Test-Path (Join-Path $_.FullName "pom.xml") } |
+                    ForEach-Object { "amao-modules/$($domainDir.Name)/$($_.Name)" }
+            }
     }
     if ($mods.Count -eq 0) { return "（未发现可用启动模块）" }
     return ($mods -join '、')
@@ -95,7 +99,7 @@ function Resolve-Module {
     # 前置校验：参数缺失或模块不存在一律快速失败（并给出候选），避免
     # "环境检查通过、Maven 才报 reactor 找不到模块"的潜伏失败。
     if ([string]::IsNullOrWhiteSpace($ModulePath)) {
-        throw "必须指定启动模块：-Module <模块路径>（仓库内相对路径，如 amao-boot/amao-boot-user-service）。可用模块：$(Get-AvailableModules)"
+        throw "必须指定启动模块：-Module <模块路径>（仓库内相对路径，如 amao-modules/amao-module-user/amao-module-user-boot）。可用模块：$(Get-AvailableModules)"
     }
     $modulePom = Join-Path (Join-Path $Root $ModulePath) "pom.xml"
     if (-not (Test-Path $modulePom)) {
