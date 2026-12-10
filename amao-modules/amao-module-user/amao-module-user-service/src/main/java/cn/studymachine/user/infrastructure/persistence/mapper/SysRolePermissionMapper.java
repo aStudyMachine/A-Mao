@@ -1,6 +1,6 @@
 package cn.studymachine.user.infrastructure.persistence.mapper;
 
-import cn.studymachine.user.infrastructure.persistence.model.SysRolePermissionModel;
+import cn.studymachine.user.infrastructure.persistence.dataobject.SysRolePermissionDO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -12,7 +12,7 @@ import java.util.List;
  * 角色权限关联 Mapper：提供按用户聚合权限标识的联查。
  */
 @Mapper
-public interface SysRolePermissionMapper extends BaseMapper<SysRolePermissionModel> {
+public interface SysRolePermissionMapper extends BaseMapper<SysRolePermissionDO> {
 
     /**
      * 查询用户有效权限标识列表（经角色关联，已去重）。

@@ -4,7 +4,7 @@ import cn.studymachine.user.domain.UserAccount;
 import cn.studymachine.user.domain.UserRepository;
 import cn.studymachine.user.infrastructure.persistence.converter.UserAccountConverter;
 import cn.studymachine.user.infrastructure.persistence.mapper.SysUserMapper;
-import cn.studymachine.user.infrastructure.persistence.model.SysUserModel;
+import cn.studymachine.user.infrastructure.persistence.dataobject.SysUserDO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,8 +25,8 @@ public class MybatisUserRepository implements UserRepository {
 
     @Override
     public UserAccount findByUsername(String username) {
-        SysUserModel user = sysUserMapper.selectOne(new LambdaQueryWrapper<SysUserModel>()
-                .eq(SysUserModel::getUsername, username));
+        SysUserDO user = sysUserMapper.selectOne(new LambdaQueryWrapper<SysUserDO>()
+                .eq(SysUserDO::getUsername, username));
         return userAccountConverter.toDomain(user);
     }
 }

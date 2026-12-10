@@ -1,4 +1,4 @@
-package cn.studymachine.user.infrastructure.persistence.model;
+package cn.studymachine.user.infrastructure.persistence.dataobject;
 
 import cn.studymachine.common.datasource.bean.BaseModel;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -16,7 +16,7 @@ import java.io.Serializable;
 @Data
 @Accessors(chain = true)
 @TableName("t_sys_role")
-public class SysRoleModel extends BaseModel implements Serializable {
+public class SysRoleDO extends BaseModel implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;

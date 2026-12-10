@@ -1,4 +1,4 @@
-package cn.studymachine.system.infrastructure.persistence.model;
+package cn.studymachine.system.infrastructure.persistence.dataobject;
 
 import cn.studymachine.common.datasource.bean.BaseModel;
 import com.baomidou.mybatisplus.annotation.TableField;
@@ -14,7 +14,7 @@ import lombok.experimental.Accessors;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName(value = "t_sys_dict_key")
-public class SysDictKeyModel extends BaseModel {
+public class SysDictKeyDO extends BaseModel {
     /**
      * 字典key 唯一
      */

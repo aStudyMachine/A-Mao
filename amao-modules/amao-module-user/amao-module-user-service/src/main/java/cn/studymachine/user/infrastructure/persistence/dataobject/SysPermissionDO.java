@@ -1,4 +1,4 @@
-package cn.studymachine.user.infrastructure.persistence.model;
+package cn.studymachine.user.infrastructure.persistence.dataobject;
 
 import cn.studymachine.common.datasource.bean.BaseModel;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -16,7 +16,7 @@ import java.io.Serializable;
 @Data
 @Accessors(chain = true)
 @TableName("t_sys_permission")
-public class SysPermissionModel extends BaseModel implements Serializable {
+public class SysPermissionDO extends BaseModel implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;

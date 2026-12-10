@@ -1,7 +1,7 @@
 package cn.studymachine.user.infrastructure.persistence.converter;
 
 import cn.studymachine.user.domain.UserAccount;
-import cn.studymachine.user.infrastructure.persistence.model.SysUserModel;
+import cn.studymachine.user.infrastructure.persistence.dataobject.SysUserDO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -10,5 +10,5 @@ import org.mapstruct.Mapping;
 public interface UserAccountConverter {
 
     @Mapping(source = "password", target = "passwordHash")
-    UserAccount toDomain(SysUserModel model);
+    UserAccount toDomain(SysUserDO model);
 }

@@ -1,6 +1,6 @@
 package cn.studymachine.user.infrastructure.persistence.mapper;
 
-import cn.studymachine.user.infrastructure.persistence.model.SysRoleModel;
+import cn.studymachine.user.infrastructure.persistence.dataobject.SysRoleDO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -12,7 +12,7 @@ import java.util.List;
  * 角色 Mapper：提供按用户聚合角色标识的联查。
  */
 @Mapper
-public interface SysRoleMapper extends BaseMapper<SysRoleModel> {
+public interface SysRoleMapper extends BaseMapper<SysRoleDO> {
 
     /**
      * 查询用户有效角色名列表（已去重）。

@@ -1,4 +1,4 @@
-package cn.studymachine.user.infrastructure.persistence.model;
+package cn.studymachine.user.infrastructure.persistence.dataobject;
 
 import cn.studymachine.common.datasource.bean.BaseModel;
 import com.baomidou.mybatisplus.annotation.TableLogic;
@@ -11,7 +11,7 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * SysUserModel
+ * SysUserDO
  *
  * @author wukun
  * @since 2024/12/8
@@ -20,7 +20,7 @@ import java.io.Serializable;
 @Data
 @Accessors(chain = true)
 @TableName("t_sys_user")
-public class SysUserModel extends BaseModel implements Serializable {
+public class SysUserDO extends BaseModel implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
