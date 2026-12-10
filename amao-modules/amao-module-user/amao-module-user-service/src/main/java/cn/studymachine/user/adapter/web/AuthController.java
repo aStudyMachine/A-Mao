@@ -6,6 +6,8 @@ import cn.studymachine.user.adapter.web.dto.LoginRespDTO;
 import cn.studymachine.user.adapter.web.dto.UserInfoDTO;
 import cn.studymachine.user.application.AuthFailure;
 import cn.studymachine.user.application.AuthService;
+import cn.studymachine.user.application.UserPermissionService;
+import cn.studymachine.user.application.model.CurrentUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final UserPermissionService userPermissionService;
     private final AuthWebConverter authWebConverter;
 
     /**
@@ -47,14 +50,15 @@ public class AuthController {
     }
 
     /**
-     * 查询当前登录用户。
+     * 查询当前登录用户及其角色、权限标识。
      *
      * @return 当前用户摘要，登录会话对应的用户不存在时返回 HTTP 200 和业务失败码 1，
      *         消息为「用户不存在」
      */
     @PostMapping("/getUserInfo")
     public Result<UserInfoDTO> getUserInfo() {
-        return Result.ok(authWebConverter.toUserInfo(authService.getCurrentUser()));
+        CurrentUser user = authService.getCurrentUser();
+        return Result.ok(authWebConverter.toUserInfo(user, userPermissionService.getUserPerm(user.getId())));
     }
 
     /** 将应用层业务拒绝转换为 HTTP 200 和通用失败码。 */

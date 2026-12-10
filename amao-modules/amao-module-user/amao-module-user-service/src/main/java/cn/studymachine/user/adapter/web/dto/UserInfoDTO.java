@@ -4,6 +4,7 @@ import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 当前登录用户摘要（getUserInfo 自检接口）。
@@ -24,4 +25,10 @@ public class UserInfoDTO implements Serializable {
 
     /** 真实姓名 */
     private String realName;
+
+    /** 角色标识列表 */
+    private List<String> roles;
+
+    /** 权限标识列表 */
+    private List<String> permissions;
 }
