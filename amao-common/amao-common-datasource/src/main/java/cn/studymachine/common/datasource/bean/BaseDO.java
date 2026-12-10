@@ -21,7 +21,7 @@ import java.util.Date;
 @Data
 @Accessors(chain = true)
 @FieldNameConstants
-public class BaseModel implements Serializable {
+public class BaseDO implements Serializable {
 
 
     @Serial
@@ -78,7 +78,7 @@ public class BaseModel implements Serializable {
     private String traceId;
 
     // 备注 : 不是所有表都需要逻辑删除 , 仅重要数据需要, 例如商品,订单等,  中间表,日志表等不需要
-    //        所以不直接加在 BaseModel 上
+    //        所以不直接加在 BaseDO 上
     // /**
     //  * The Deleted.
     //  */

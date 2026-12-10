@@ -1,6 +1,6 @@
 package cn.studymachine.user.infrastructure.persistence.dataobject;
 
-import cn.studymachine.common.datasource.bean.BaseModel;
+import cn.studymachine.common.datasource.bean.BaseDO;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -20,7 +20,7 @@ import java.io.Serializable;
 @Data
 @Accessors(chain = true)
 @TableName("t_sys_user")
-public class SysUserDO extends BaseModel implements Serializable {
+public class SysUserDO extends BaseDO implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;

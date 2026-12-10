@@ -1,7 +1,7 @@
 package cn.studymachine.common.datasource.config;
 
 import cn.hutool.v7.core.text.StrUtil;
-import cn.studymachine.common.datasource.bean.BaseModel;
+import cn.studymachine.common.datasource.bean.BaseDO;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.reflection.MetaObject;
@@ -27,19 +27,19 @@ public class MybatisPlusMetaObjectHandler implements MetaObjectHandler {
     public void insertFill(MetaObject metaObject) {
         log.debug("mybatis plus 新增操作 , 自动填充字段....");
         Date now = new Date();
-        fillValIfNullByName(BaseModel.Fields.createTime, now, metaObject, false);
-        fillValIfNullByName(BaseModel.Fields.updateTime, now, metaObject, false);
+        fillValIfNullByName(BaseDO.Fields.createTime, now, metaObject, false);
+        fillValIfNullByName(BaseDO.Fields.updateTime, now, metaObject, false);
 
         // todo @wukun 2024-03-17
-        // fillValIfNullByName(BaseModel.Fields.createBy, now, metaObject, false);
-        // fillValIfNullByName(BaseModel.Fields.updateBy, now, metaObject, false);
+        // fillValIfNullByName(BaseDO.Fields.createBy, now, metaObject, false);
+        // fillValIfNullByName(BaseDO.Fields.updateBy, now, metaObject, false);
 
-        // fillValIfNullByName(BaseModel.Fields.deleted, 0, metaObject, false);
+        // fillValIfNullByName(BaseDO.Fields.deleted, 0, metaObject, false);
 
         // traceId
         String traceId = MDC.get(TRACE_ID_KEY);
         if (StrUtil.isNotBlank(traceId)) {
-            fillValIfNullByName(BaseModel.Fields.traceId, traceId, metaObject, false);
+            fillValIfNullByName(BaseDO.Fields.traceId, traceId, metaObject, false);
         }
 
     }
@@ -49,7 +49,7 @@ public class MybatisPlusMetaObjectHandler implements MetaObjectHandler {
         log.debug("mybatis plus 更新操作 , 自动填充字段....");
         fillValIfNullByName("updateTime", new Date(), metaObject, true);
         // todo @wukun 2024-03-17
-        // fillValIfNullByName(BaseModel.Fields.updateBy, now, metaObject, false);
+        // fillValIfNullByName(BaseDO.Fields.updateBy, now, metaObject, false);
 
     }
 

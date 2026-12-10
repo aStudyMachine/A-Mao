@@ -1,6 +1,6 @@
 package cn.studymachine.system.infrastructure.persistence.dataobject;
 
-import cn.studymachine.common.datasource.bean.BaseModel;
+import cn.studymachine.common.datasource.bean.BaseDO;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -14,7 +14,7 @@ import lombok.experimental.Accessors;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName(value = "t_sys_dict_value")
-public class SysDictValueDO extends BaseModel {
+public class SysDictValueDO extends BaseDO {
     /**
      * 关联的字典key
      */

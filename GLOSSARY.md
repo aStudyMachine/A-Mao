@@ -12,7 +12,7 @@
 | 领域模型 | 表达业务所需的状态和规则，如账号是否允许登录。 |
 | 仓储端口 | 应用用例访问业务数据的接口，以业务语义定义查询或保存操作。 |
 | DO（Data Object） | 数据库表映射对象，表达持久化记录的字段。 |
-| `BaseModel` | DO 的共享基类，提供主键和审计字段：`id`、`create_time`、`update_time`、`create_by`、`creator_name`、`update_by`、`updater_name`、`trace_id`。 |
+| `BaseDO` | DO 的共享基类，提供主键和审计字段：`id`、`create_time`、`update_time`、`create_by`、`creator_name`、`update_by`、`updater_name`、`trace_id`。 |
 | `Result<T>` | `amao-common-web` 的统一响应对象，包含 `code`、`data`、`message`。 |
 | 权限标识 | 授权使用的字符串，例如 `sys:dict:list`。角色标识使用当前项目的角色名。 |
 | 字典键 | 字典的标识 `dictKey`，一个键关联一组字典值。 |
