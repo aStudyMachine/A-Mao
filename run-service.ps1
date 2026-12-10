@@ -49,6 +49,7 @@
 #   .\run-service.ps1 -Module amao-modules/amao-module-user/amao-module-user-boot -Check         # 仅做环境检查，不启动
 #   .\run-service.ps1 -Module amao-modules/amao-module-user/amao-module-user-boot -Unit backend  # 只启动指定单元（可多个：-Unit a,b）
 #   .\run-service.ps1 -Module amao-modules/amao-module-user/amao-module-user-boot -SkipMiddlewareCheck  # 跳中间件可达性校验
+#   .\run-service.ps1 -Module amao-gateway                                                      # 启动统一入口网关（8180）
 #
 #   -Module 必填：不传即报错并列出可用模块（本脚本不做任何模块的默认假设）。
 # =====================================================================
@@ -78,7 +79,8 @@ if ($script:LocalEnv.JdkHome -ne '') {
 
 # ---- 模块解析（-Module 必填；脚本不绑定任何具体启动模块）----
 function Get-AvailableModules {
-    # 探测 amao-modules/<域> 下含 pom.xml 的 *-boot 子目录，仅用于报错时列出候选。
+    # 探测 amao-modules/<域> 下含 pom.xml 的 *-boot 子目录，以及平级的 amao-gateway，
+    # 仅用于报错时列出候选。
     $modulesDir = Join-Path $Root "amao-modules"
     $mods = @()
     if (Test-Path $modulesDir) {
@@ -90,6 +92,9 @@ function Get-AvailableModules {
                     ForEach-Object { "amao-modules/$($domainDir.Name)/$($_.Name)" }
             }
     }
+    if (Test-Path (Join-Path $Root "amao-gateway/pom.xml")) {
+        $mods += "amao-gateway"
+    }
     if ($mods.Count -eq 0) { return "（未发现可用启动模块）" }
     return ($mods -join '、')
 }
@@ -99,7 +104,7 @@ function Resolve-Module {
     # 前置校验：参数缺失或模块不存在一律快速失败（并给出候选），避免
     # "环境检查通过、Maven 才报 reactor 找不到模块"的潜伏失败。
     if ([string]::IsNullOrWhiteSpace($ModulePath)) {
-        throw "必须指定启动模块：-Module <模块路径>（仓库内相对路径，如 amao-modules/amao-module-user/amao-module-user-boot）。可用模块：$(Get-AvailableModules)"
+        throw "必须指定启动模块：-Module <模块路径>（仓库内相对路径，如 amao-modules/amao-module-user/amao-module-user-boot 或 amao-gateway）。可用模块：$(Get-AvailableModules)"
     }
     $modulePom = Join-Path (Join-Path $Root $ModulePath) "pom.xml"
     if (-not (Test-Path $modulePom)) {

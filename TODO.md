@@ -4,8 +4,8 @@
 
 ## 近期待办
 
-- [ ] **端到端闭环机械化**（`docs/开发环境搭建.md` §4）——现状：按环境搭建文档验证双服务闭环。下一步：给 `run-service.ps1` 加 `-Verify`（启动后轮询 9100/9101 → 登录 → 带 token 查字典），需先定"双服务就绪判定"与"调试窗口异步启动"的配合方案。
-- [ ] 建立 Vue 3 + Vite 前端工程，登记调试和构建命令，接入 OpenAPI 契约生成。
+- [ ] **端到端闭环机械化**（`docs/开发环境搭建.md` §4）——现状：按环境搭建文档验证双服务闭环。下一步：给 `run-service.ps1` 加 `-Verify`（启动后轮询 9100/9101/8180 → 经网关登录 → 带 token 查字典），需先定"三进程就绪判定"与"调试窗口异步启动"的配合方案。
+- [ ] 建立 Vue 3 + Vite 前端工程（本仓 `amao-web/`，[ADR-0012](docs/adr/0012-引入SpringCloudGateway作为统一入口.md)），开发期 Vite proxy 将 `/api` 指向网关 8180；登记调试和构建命令，接入 OpenAPI 契约生成。
 - [ ] RBAC 管理端 CRUD / 菜单树——登录鉴权最小闭环已落地，管理端后续迭代。
 - [ ] `/api/rpc/**` 内部签名——本期放行（ADR-0001），后续收紧。
 
@@ -19,7 +19,6 @@
 - [ ] Spring Cloud Alibaba 2025.1.0.0 与 Spring Boot 4.0.8 的兼容性观察。当前 Feign 按服务名经 Nacos 发现，注册或发现异常时核对依赖版本组合。
 - [ ] MetaObjectHandler 审计字段自动填充（create_by/creator_name/update_by/updater_name）仍注释未实现——写库路径需手工填或后续补齐；种子 SQL 已手工填。
 - [ ] Linux 调试入口对等——Linux 按 `docs/开发环境搭建.md` §3.4 使用 Maven 两段式启动，Windows 通过 `run-service.ps1` 调试。
-- [ ] 设备/实例标识进日志——多设备并行跑同名服务时，现有请求链路标识无法直接辨认设备或进程实例。
 
 ## 等外部输入
 

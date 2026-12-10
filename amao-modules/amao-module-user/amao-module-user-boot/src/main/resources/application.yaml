@@ -1,12 +1,12 @@
 # ========== 服务基础 ==========
 server:
-  # HTTP 监听端口（user-service 对外 9101）
-  port: 9101
+  # HTTP 监听端口（user-service 默认 9101；多实例从基准端口顺延，用 SERVER_PORT 覆盖）
+  port: ${SERVER_PORT:9101}
 
 logging:
   pattern:
-    # 将共享 Web 层绑定的 traceId 写入日志，便于与 system-service 对照。
-    correlation: '[%X{traceId:--}] '
+    # traceId 由共享 Web 层绑定，端口用于多实例调试时辨认命中的实例。
+    correlation: '[%X{traceId:--}][${server.port}] '
 
 spring:
   application:

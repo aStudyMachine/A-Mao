@@ -47,6 +47,7 @@
     <modules>
         <module>amao-common</module>
         <module>amao-modules</module>
+        <module>amao-gateway</module>
     </modules>
 
     <dependencyManagement>

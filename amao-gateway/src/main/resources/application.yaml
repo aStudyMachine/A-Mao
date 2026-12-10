@@ -1,0 +1,41 @@
+# ========== 服务基础 ==========
+server:
+  # HTTP 监听端口（网关对前端默认 8180；多实例从基准端口顺延，用 SERVER_PORT 覆盖）
+  port: ${SERVER_PORT:8180}
+
+logging:
+  pattern:
+    # traceId 由入口过滤器绑定；端口用于多实例调试时辨认命中的实例
+    correlation: '[%X{traceId:--}][${server.port}] '
+
+spring:
+  application:
+    # 服务名：Nacos 注册名与日志标识共用
+    name: amao-gateway
+  config:
+    # 可选拉取 Nacos 共享配置；Nacos 不可用时不阻断启动（optional）
+    import: "optional:nacos:amao-gateway.yaml"
+
+  # ========== Nacos（注册/配置中心；gRPC 端口 = server-addr 端口 + 1000，须与 compose 映射一致） ==========
+  cloud:
+    nacos:
+      # 宿主端口默认 18848 避开 Windows Hyper-V 保留区间；可经 .env 的 NACOS_HTTP_PORT 覆盖
+      server-addr: 127.0.0.1:${NACOS_HTTP_PORT:18848}
+
+    # ========== 路由（Servlet 栈网关；下游路径不变，转发前剥掉 /api/<服务名> 两段） ==========
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: user-service
+              uri: lb://user-service
+              predicates:
+                - Path=/api/user/**
+              filters:
+                - StripPrefix=2
+            - id: system-service
+              uri: lb://system-service
+              predicates:
+                - Path=/api/system/**
+              filters:
+                - StripPrefix=2
