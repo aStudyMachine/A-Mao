@@ -1,3 +1,5 @@
+SET NAMES utf8mb4;
+
 # 公共字段
 # `create_time`  DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
 #     `update_time`  DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
