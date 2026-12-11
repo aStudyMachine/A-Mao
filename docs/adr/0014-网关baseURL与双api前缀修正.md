@@ -32,7 +32,7 @@
 3. `amao-common/amao-common-satoken/src/main/java/cn/studymachine/common/satoken/config/SaTokenConfig.java:28-33` 登录拦截路径由 `GlobalConst.BASE_API_PREFIX + "/**"` 改为 `"/**"`。**漏改即整体失去登录校验**，必须与放行白名单同一批改完，并实测未登录访问业务接口被拒。
 4. `amao-common/amao-common-satoken/src/main/java/cn/studymachine/common/satoken/properties/SaTokenProperties.java:22-25` 放行白名单改为 `/auth/login`、`/rpc/**`（`amao-module-user-boot/src/main/resources/application.yaml:112` 目前是注释，无需改）。
 5. `amao-modules/amao-module-user/amao-module-user-rpc-api/src/main/java/cn/studymachine/user/rpc/client/UserPermissionFeignClient.java:15,25` 去掉 `BASE_API_PREFIX`，`path = UserPermRpcPaths.BASE_PATH`。
-6. `GlobalConst.BASE_API_PREFIX`（`amao-common/amao-common-core/src/main/java/cn/studymachine/common/core/constant/GlobalConst.java:16`）与 `WebConstant.BASE_API_PREFIX`（`amao-common/amao-common-web/src/main/java/cn/studymachine/common/web/constant/WebConstant.java:16`）不再参与路径拼接；`WebConstant` 那一处当前无引用，随本次清理或保留由作者定。
+6. `GlobalConst.BASE_API_PREFIX`（`amao-common/amao-common-core/src/main/java/cn/studymachine/common/core/constant/GlobalConst.java:16`）与 `WebConstant.BASE_API_PREFIX`（`amao-common/amao-common-web/src/main/java/cn/studymachine/common/web/constant/WebConstant.java:16`）不再参与路径拼接，已随本次清理删除：`GlobalConst` 仅保留 `TRACE_ID_KEY`，`WebConstant` 类整体移除（当时唯一成员即该常量）。
 7. 文档示例与描述：`docs/开发环境搭建.md:76,85,93,101,111,116`、`docs/配置与接口参考.md:27,36,46-50`、`docs/架构设计.md:49`。
 8. 既有 ADR 的路径字面量（决策意图不变，只改前缀）：`docs/adr/0001-rpc端点本期放行.md:8,12,21,23,28`、`0002-rpc改走nacos注册发现.md:23,24`、`0005-rpc客户端由服务提供方维护.md:21`、`0012-引入SpringCloudGateway作为统一入口.md:20,24,37`；同时在 ADR-0012 加一行被本 ADR 修正的指针。
 9. 契约注释：`FeignUserPermissionQuery.java:19`、`GetUserPermReqDTO.java:12`、`UserPermissionRpcController.java:19`、`ListDictValuesReqDTO.java:12`。
