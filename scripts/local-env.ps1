@@ -342,3 +342,168 @@ function Get-UnreachableMiddleware {
     if (-not $ProbePorts) { $ProbePorts = Get-MiddlewareProbePorts }
     return @($ProbePorts | Where-Object { -not (Test-TcpPort -Port $_.Port) })
 }
+
+function Get-DockerCommandContext {
+    # 定位当前设备可用的 Docker 入口，返回 @{ Label; Exe; PrefixArgs }；都不可用时返回 $null。
+    #
+    # 两种形态都要认（开发环境搭建 §3.1）：
+    #   1) Windows 侧直接有 docker.exe（Docker Desktop / Windows 引擎）；
+    #   2) 引擎装在 WSL 发行版内，经 wsl.exe -e docker 转发（本机现状，踩坑 通-19）。
+    # 调用方拿不到入口时应"跳过检查"而不是报错：检查的是本机环境事实，
+    # 引擎不可达属另一类问题，由可达性探测负责报。
+    # Get-Command 对同名多入口（如 system32\wsl.exe 与 WindowsApps 别名）会返回
+    # 多个对象，取第一个，否则 $wsl.Source 是数组、& 调用会拼成一个非法路径。
+    $docker = @(Get-Command docker -CommandType Application -ErrorAction SilentlyContinue) | Select-Object -First 1
+    if ($docker) {
+        return @{ Label = 'docker'; Exe = $docker.Source; PrefixArgs = @() }
+    }
+
+    $wsl = @(Get-Command wsl.exe -CommandType Application -ErrorAction SilentlyContinue) | Select-Object -First 1
+    if (-not $wsl) { return $null }
+
+    # 这次探测顺带唤醒发行版（踩坑 通-19：唤醒即拉起 dockerd，属预期行为）。
+    # 参数逐个传入、不经 cmd /c、模板内不含双引号（踩坑 通-18）。
+    $null = & $wsl.Source -e docker version --format '{{.Server.Version}}' 2>$null
+    if ($LASTEXITCODE -eq 0) {
+        return @{ Label = 'wsl docker'; Exe = $wsl.Source; PrefixArgs = @('-e', 'docker') }
+    }
+    return $null
+}
+
+function ConvertTo-HostPathFromMountSource {
+    param([string]$Source)
+
+    # 把容器 bind 源（容器视角的 Linux 路径）还原成宿主可校验的 Windows 路径：
+    #   /mnt/d/dev/x  → D:\dev\x   （引擎装在 WSL 内时 docker inspect 的形态）
+    #   D:\dev\x      → 原样        （Docker Desktop 直接透传 Windows 路径）
+    # 其他形态（如 Docker Desktop 的 /run/desktop/mnt/host/...）无法可靠映射，
+    # 返回空串表示"放弃这项校验"——宁可漏报，也不制造误报噪音。
+    if ([string]::IsNullOrWhiteSpace($Source)) { return '' }
+    if ($Source -match '^[a-zA-Z]:[\\/]') { return $Source }
+    if ($Source -match '^/mnt/([a-zA-Z])(/.*)?$') {
+        $rest = ''
+        if ($Matches[2]) { $rest = $Matches[2] -replace '/', '\' }
+        return ($Matches[1].ToUpper() + ':' + $rest)
+    }
+    return ''
+}
+
+function ConvertTo-ComparablePath {
+    param([string]$Path)
+
+    # 归一化成可比较的形态：统一正斜杠、/mnt/d 与 d: 对齐、小写、去尾部斜杠。
+    # 目的是让"容器 label 里的 Linux 路径"能与"Windows 侧项目路径"直接比。
+    if ([string]::IsNullOrWhiteSpace($Path)) { return '' }
+    $p = $Path -replace '\\', '/'
+    if ($p -match '^/mnt/([a-zA-Z])(/.*)?$') {
+        $p = $Matches[1] + ':' + $Matches[2]
+    }
+    return $p.TrimEnd('/').ToLowerInvariant()
+}
+
+function Get-MiddlewareContainerDrift {
+    param([string]$Root)
+
+    # 返回"中间件容器配置漂移"问题数组（每项含 Name / Detail / Repair）；空数组 = 无漂移。
+    #
+    # 为什么需要它：bind 挂载的宿主**绝对**路径在容器创建时固化进 HostConfig，
+    # 之后改 compose 或移动整个仓库都不会回写旧容器（踩坑 通-7）。缺席时会以
+    # 三种形态发作，本函数逐一拦截：
+    #   a) 仓库搬家 → bind 源失效 → 容器起不来，`.State.Error` 记 mount 失败；
+    #   b) 源路径被 dockerd 自动建成空目录 → 目录挂到文件（ENOTDIR）/ 文件挂到目录；
+    #   c) 容器仍在 running，但挂的是**另一个仓库副本**的目录——表面正常，
+    #      实际读的 schema/配置与当前代码脱节，隐蔽性最高。
+    # 判据只用容器自身事实（status/Error/labels/mounts），不解析 compose：
+    # 解析结果会随 CLI 版本与 cwd 变化，容易制造误报；`config-hash` 同理，故不采用。
+    # 无 bind 的容器（redis/nacos 全用具名卷）不参与判定——旧 label 无害，不制造噪音。
+    if ([string]::IsNullOrWhiteSpace($Root)) { return @() }
+
+    $docker = Get-DockerCommandContext
+    if (-not $docker) { return @() }
+
+    try {
+        $psArgs = @($docker.PrefixArgs) + @('ps', '-a', '--filter', 'name=amao-', '--format', '{{.Names}}')
+        $names = @(& $docker.Exe @psArgs 2>$null)
+        if ($LASTEXITCODE -ne 0) { return @() }
+        $names = @($names | Where-Object { $_ -and "$_".Trim() -ne '' })
+        if ($names.Count -eq 0) { return @() }
+
+        # 单行模板、字段用 | 分隔。模板内不能出现双引号（踩坑 通-18：经
+        # Windows → wsl.exe 两层解析会被剥），故 labels/mounts 整体取 JSON 再解析。
+        $template = '{{.Name}}|{{.State.Status}}|{{.State.Error}}|{{json .Mounts}}|{{json .Config.Labels}}'
+        $inspectArgs = @($docker.PrefixArgs) + @('inspect', '--format', $template) + $names
+        $lines = @(& $docker.Exe @inspectArgs 2>$null)
+        if ($LASTEXITCODE -ne 0) { return @() }
+    } catch {
+        # 检查属"加分项"，任何探测异常都不应把启动流程本身炸掉。
+        return @()
+    }
+
+    $expectedCompose = ConvertTo-ComparablePath (Join-Path (Join-Path $Root 'docker') 'docker-compose.yml')
+    $expectedDir = ConvertTo-ComparablePath (Join-Path $Root 'docker')
+    $repair = "在仓库 docker 目录执行 docker compose --env-file .env up -d 让 Compose 重建容器（禁用 start/restart，踩坑 通-7）"
+
+    $issues = @()
+    foreach ($line in $lines) {
+        if ([string]::IsNullOrWhiteSpace($line)) { continue }
+
+        # 从后往前切：最后两段是 JSON，其内部不会出现 |（除非路径含 |，忽略）。
+        $parts = $line -split '\|'
+        if ($parts.Count -lt 5) { continue }
+        $labelsPart = $parts[$parts.Count - 1]
+        $mountsPart = $parts[$parts.Count - 2]
+        $errorText = ($parts[2..($parts.Count - 3)]) -join '|'
+
+        $container = $parts[0] -replace '^/', ''
+        $status = $parts[1]
+
+        $mounts = @()
+        if ($mountsPart -and $mountsPart -ne 'null' -and $mountsPart -ne '[]') {
+            $mounts = @($mountsPart | ConvertFrom-Json)
+        }
+        $binds = @($mounts | Where-Object { $_.Type -eq 'bind' })
+
+        $composeFiles = @()
+        if ($labelsPart -and $labelsPart -ne 'null' -and $labelsPart -ne '{}') {
+            $labels = $labelsPart | ConvertFrom-Json
+            $prop = $labels.PSObject.Properties['com.docker.compose.project.config_files']
+            if ($prop -and "$($prop.Value)".Trim() -ne '') {
+                $composeFiles = @("$($prop.Value)" -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+            }
+        }
+
+        # 判据 1：起不来且带原始错误——这是 a)/b) 的直接形态，报原文最省排查成本。
+        if ($status -ne 'running' -and -not [string]::IsNullOrWhiteSpace($errorText)) {
+            $short = $errorText.Trim()
+            if ($short.Length -gt 240) { $short = $short.Substring(0, 240) + '…' }
+            $issues += @{ Name = $container; Detail = "状态 $status，启动错误：$short"; Repair = $repair }
+            continue
+        }
+
+        if ($binds.Count -eq 0) { continue }
+
+        # 判据 2：有 bind 但创建来源不是当前仓库——c) 的形态。
+        if ($composeFiles.Count -gt 0) {
+            $matched = $false
+            foreach ($f in $composeFiles) {
+                $norm = ConvertTo-ComparablePath $f
+                if ($norm -eq $expectedCompose) { $matched = $true; break }
+                if ($expectedDir -ne '' -and $norm.StartsWith($expectedDir + '/')) { $matched = $true; break }
+            }
+            if (-not $matched) {
+                $issues += @{ Name = $container; Detail = "bind 挂载来自另一个仓库副本（compose 文件：$(($composeFiles) -join '、')）"; Repair = $repair }
+                continue
+            }
+        }
+
+        # 判据 3：bind 源在宿主侧已消失——下次 start 必失败（且 dockerd 可能已把它建成空目录）。
+        foreach ($b in $binds) {
+            $hostPath = ConvertTo-HostPathFromMountSource "$($b.Source)"
+            if ($hostPath -eq '') { continue }
+            if (-not (Test-Path -LiteralPath $hostPath)) {
+                $issues += @{ Name = $container; Detail = "bind 源在宿主侧已不存在：$($b.Source)（对应 $hostPath）"; Repair = $repair }
+            }
+        }
+    }
+    return $issues
+}

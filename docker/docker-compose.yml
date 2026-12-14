@@ -26,8 +26,9 @@ services:
       - --collation-server=utf8mb4_unicode_ci
     volumes:
       - mysql-data:/var/lib/mysql
-      # 首次初始化数据卷时自动执行建表脚本
-      - ../sql/DDL.sql:/docker-entrypoint-initdb.d/01-DDL.sql:ro
+      # 首次初始化数据卷时按文件名顺序执行目录内脚本（DDL.sql → init-data.sql）
+      # 挂目录而非单文件：避免仓库换位置或改名后 bind 源失效（踩坑 通-7/通-23）
+      - ../sql:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: [ "CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p123456" ]
       interval: 10s

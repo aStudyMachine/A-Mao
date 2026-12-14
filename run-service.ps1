@@ -43,6 +43,10 @@
 #      JDBC/Redisson/Nacos 客户端，且 Nacos 走 optional 配置导入——
 #      可能出现"启动成功却没注册"的假阳性。前置校验把失败固定在
 #      「中间件不可达」这一个结论上，并直接给出修复命令。
+#   5. 先判「容器配置漂移」再判「不可达」：bind 的宿主绝对路径在容器创建时
+#      固化，改 compose 或移动整个仓库都不会回写旧容器（通-7/通-23）。两者
+#      症状都是连不上，但一个要重建容器、一个要查端口/WSL——顺序反了会把
+#      排查引向错误方向。
 #
 # 用法：
 #   .\run-service.ps1 -Module amao-modules/amao-module-user/amao-module-user-boot                # 环境检查 + 启动该模块
@@ -247,10 +251,22 @@ try {
         # 避免在配置本身有误时去探测，报出误导性的"不可达"。
         $portIssue = Get-MiddlewarePortConfigIssue
         $effectivePorts = Get-MiddlewareEffectivePorts
+        $drift = @()
         $unreachable = @()
-        if ($portIssue -eq '') { $unreachable = Get-UnreachableMiddleware }
+        if ($portIssue -eq '') { $drift = @(Get-MiddlewareContainerDrift -Root $Root) }
+        if ($portIssue -eq '' -and $drift.Count -eq 0) { $unreachable = Get-UnreachableMiddleware }
         if ($portIssue -ne '') {
             $msg = "中间件端口配置有误：$portIssue"
+            if ($Check) {
+                Write-Host "==> （体检）$msg" -ForegroundColor Yellow
+            } else {
+                throw $msg
+            }
+        } elseif ($drift.Count -gt 0) {
+            # 漂移先于"不可达"判定：bind 源失效的容器本来就起不来，若先报不可达，
+            # 排查会被引向端口/WSL（本轮历史故障即此形态）。
+            $detail = ($drift | ForEach-Object { "$($_.Name)：$($_.Detail)" }) -join "`n  "
+            $msg = "中间件容器配置漂移：`n  $detail`n  修复：$($drift[0].Repair)。`n  判据与完整步骤见 docs\开发环境搭建.md §3.1（踩坑 通-7）。"
             if ($Check) {
                 Write-Host "==> （体检）$msg" -ForegroundColor Yellow
             } else {
